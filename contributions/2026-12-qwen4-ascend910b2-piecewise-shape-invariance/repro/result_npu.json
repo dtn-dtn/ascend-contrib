@@ -1,0 +1,130 @@
+{
+  "device": "npu:0",
+  "torch": "2.10.0+cpu",
+  "gemm": "torch.ops.vllm.unquantized_gemm",
+  "dtype": "torch.bfloat16",
+  "shape_small": [
+    60,
+    4096
+  ],
+  "shape_padded": [
+    64,
+    4096
+  ],
+  "weight_shape": [
+    2048,
+    4096
+  ],
+  "seed": 42,
+  "repeats": 3,
+  "unquantized_gemm_prefix_60_vs_64": {
+    "numel": 122880,
+    "ndiff": 28,
+    "row_indices": [
+      8,
+      11,
+      14,
+      18,
+      19,
+      20,
+      22,
+      23,
+      27,
+      29,
+      31,
+      36,
+      38,
+      46,
+      47,
+      49,
+      50,
+      51,
+      53,
+      54,
+      57,
+      59
+    ],
+    "max_abs_diff": 0.5,
+    "mean_abs_diff": 1.2152860108471941e-05,
+    "bit_identical": false
+  },
+  "F_linear_prefix_60_vs_64": {
+    "numel": 122880,
+    "ndiff": 28,
+    "row_indices": [
+      8,
+      11,
+      14,
+      18,
+      19,
+      20,
+      22,
+      23,
+      27,
+      29,
+      31,
+      36,
+      38,
+      46,
+      47,
+      49,
+      50,
+      51,
+      53,
+      54,
+      57,
+      59
+    ],
+    "max_abs_diff": 0.5,
+    "mean_abs_diff": 1.2152860108471941e-05,
+    "bit_identical": false
+  },
+  "torch_matmul_prefix_60_vs_64": {
+    "numel": 122880,
+    "ndiff": 28,
+    "row_indices": [
+      8,
+      11,
+      14,
+      18,
+      19,
+      20,
+      22,
+      23,
+      27,
+      29,
+      31,
+      36,
+      38,
+      46,
+      47,
+      49,
+      50,
+      51,
+      53,
+      54,
+      57,
+      59
+    ],
+    "max_abs_diff": 0.5,
+    "mean_abs_diff": 1.2152860108471941e-05,
+    "bit_identical": false
+  },
+  "small_shape_determinism": {
+    "numel": 122880,
+    "ndiff": 0,
+    "row_indices": [],
+    "max_abs_diff": 0.0,
+    "mean_abs_diff": 0.0,
+    "bit_identical": true
+  },
+  "padded_shape_determinism": {
+    "numel": 131072,
+    "ndiff": 0,
+    "row_indices": [],
+    "max_abs_diff": 0.0,
+    "mean_abs_diff": 0.0,
+    "bit_identical": true
+  },
+  "verdict": "SHAPE_NON_INVARIANT"
+}

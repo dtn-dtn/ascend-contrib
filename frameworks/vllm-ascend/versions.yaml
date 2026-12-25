@@ -1,0 +1,9 @@
+id: vllm-ascend
+upstream: vllm-project/vllm-ascend
+license: Apache-2.0
+dco: true
+anchors:
+  - commit: f76408ca5744871adfe43a15a31a458d973b45fd
+    date: 2026-12-25
+    vllm_commit: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+    note: 910B2 深度探针与最小复现所用镜像版本 [测]

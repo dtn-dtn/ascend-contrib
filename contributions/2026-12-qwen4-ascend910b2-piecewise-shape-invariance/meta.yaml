@@ -1,0 +1,23 @@
+id: 2026-12-qwen4-ascend910b2-piecewise-shape-invariance
+title: Ascend unquantized_gemm shape non-invariance under FULL_AND_PIECEWISE prefill padding
+kind: fix
+status: drafted
+created: 2026-12-25
+axes:
+  framework: [vllm-ascend]
+  model: [Qwen4-35B-A3B-w4a8]
+  hardware: [Ascend-910B2-A2]
+  topic: [cudagraph, shape-invariance, gemm]
+upstream:
+  repo: vllm-project/vllm-ascend
+  issues: ["#27839"]
+  prs: []
+environment_refs: [ascend-910b2-a2]
+evidence_level: [测, 论]
+fingerprint:
+  model_config_sha256: 66577c3411117b1206319297650753079c64467fe06328f07b8f9051635aefec
+  framework_commit: f76408ca5744871adfe43a15a31a458d973b45fd
+artifacts: []
+external_archive: >
+  First-release snapshot: experiments/2026-12-25_qwen4_piecewise_deep_probe/submission/
+  (kept as a separate git repository to preserve the original commit timestamp).

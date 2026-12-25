@@ -1,0 +1,4 @@
+version: 1
+contributions:
+  - id: 2026-12-qwen4-ascend910b2-piecewise-shape-invariance
+    path: contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance

@@ -1,0 +1,32 @@
+--- a/vllm_ascend/platform.py
++++ b/vllm_ascend/platform.py
+@@ -1584,6 +1584,29 @@ def _update_compilation_modes(vllm_config: VllmConfig, ascend_config: AscendConfig) -> None:
+             compilation_config.cudagraph_mode,
+             enforce_eager,
+         )
+ 
++    # Qwen4Exp on Ascend: the default FULL_AND_PIECEWISE mode pads prefill
++    # batches to a capture size (e.g. 60 -> 64 tokens). Ascend GEMM kernels
++    # (torch.ops.vllm.unquantized_gemm / MoE grouped GEMM) are not yet
++    # shape-invariant under this padding, so valid rows can drift by 1 bf16
++    # ulp and flip sampled tokens, or trigger NaN / QSA crashes (see #27839).
++    # Published Qwen4 recipes already pin FULL_DECODE_ONLY; align the runtime
++    # default with them. Opt back in via
++    # additional_config={"enable_qwen4_piecewise_cudagraph": true}.
++    if (
++        model_config is not None
++        and model_config.architecture
++        in ("Qwen4ExpForCausalLM", "Qwen4ExpForConditionalGeneration")
++        and not enforce_eager
++        and compilation_config.cudagraph_mode == CUDAGraphMode.FULL_AND_PIECEWISE
++        and not additional_config.get("enable_qwen4_piecewise_cudagraph", False)
++    ):
++        logger.warning(
++            "Qwen4Exp on Ascend defaults to FULL_DECODE_ONLY because "
++            "piecewise prefill padding is not numerically shape-invariant; "
++            "set additional_config.enable_qwen4_piecewise_cudagraph=true to opt in."
++        )
++        compilation_config.cudagraph_mode = CUDAGraphMode.FULL_DECODE_ONLY
++
+     if enforce_eager:
+         logger.info("Compilation disabled, using eager mode by default")

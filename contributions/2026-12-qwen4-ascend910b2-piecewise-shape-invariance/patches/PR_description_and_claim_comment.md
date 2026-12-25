@@ -1,0 +1,129 @@
+# 线 A：配置层 fix 提交包（草稿）
+
+> 仓库：`vllm-project/vllm-ascend`；关联 issue：#27839（也相关 #26330、#27833）。
+> 本文件为本地草稿，未执行任何外部动作；提交前请把 `<YOUR_NAME> <YOUR_EMAIL>` 替换为本人 GitHub 账号绑定邮箱。
+
+---
+
+## 1. 先在 #27839 下发的认领评论（固定时间戳，防撞车）
+
+```text
+I am working on a config-layer fix for this: defaulting Qwen4Exp on Ascend to
+FULL_DECODE_ONLY in `vllm_ascend/platform.py::_update_compilation_modes` (with an
+explicit `additional_config.enable_qwen4_piecewise_cudagraph=true` opt-in), so the
+runtime default matches the published recipes.
+
+Additional evidence from our Qwen4-35B-A3B-w4a8 910B2 runs (max_num_seqs=32,
+MTP-3):
+- FULL_DECODE_ONLY / eager / compile_only: correctness gate 20/20 bit-identical.
+- FULL_AND_PIECEWISE: gate 19/20; a 60-token prompt is padded to capture size 64,
+  and Ascend `unquantized_gemm` (F.linear) is not shape-invariant between M=60 and
+  M=64 (first seen at layer0 `linear_attn.out_proj`, 28/122880 elements, max abs
+  diff 0.0078125), which propagates across 40 layers and flips the sampled token
+  at decode step 11 (328 -> 1558).
+- With an actual 64-token prompt, FULL_AND_PIECEWISE and eager are bit-identical
+  at all exposed piece boundaries (>4M elements) and produce identical 16 tokens.
+
+I will open a PR shortly and link it here; please let me know if you are already
+working on the same patch.
+```
+
+---
+
+## 2. Commit message 模板（含 DCO 签署）
+
+```text
+[BugFix][Qwen4Exp] Default to FULL_DECODE_ONLY cudagraph mode on Ascend
+
+Qwen4Exp's default FULL_AND_PIECEWISE mode pads prefill batches to a capture
+size (e.g. 60 -> 64 tokens). On Ascend this padding is not numerically
+shape-invariant for unquantized_gemm / MoE grouped GEMM, leading to silent
+token divergence or NaN / QSA crashes (see #27839). The published Qwen4
+recipes already require FULL_DECODE_ONLY, so align the runtime default with
+them and provide an explicit opt-in for piecewise compilation.
+
+Fixes #27839
+Signed-off-by: <YOUR_NAME> <YOUR_EMAIL>
+```
+
+提交时：`git commit -s`（自动生成 `Signed-off-by`），并开启 GPG/SSH commit signing 以获得 `Verified` 标记。
+
+---
+
+## 3. PR 标题与正文
+
+**标题**：`[BugFix][Qwen4Exp] Default to FULL_DECODE_ONLY cudagraph mode on Ascend`
+
+**正文**：
+
+```markdown
+### What this PR does / why we need it?
+
+Fixes #27839 (and aligns with the workaround in #26330 / #27833).
+
+Qwen4Exp on Ascend resolves `cudagraph_mode=FULL_AND_PIECEWISE` by default
+(`OPTIMIZATION_LEVEL_02/03` in vLLM), while the published Qwen4 recipes already
+pin `FULL_DECODE_ONLY`. On the default path, prefill batches are padded to a
+capture size (e.g. 60 -> 64 tokens) before entering piecewise ACL graphs.
+
+We measured that this padding is not numerically shape-invariant on Ascend:
+for the same 60-token prefix, running with M=60 vs M=64 produces a 1-bf16-ulp
+difference at layer0 `linear_attn.out_proj` (`torch.ops.vllm.unquantized_gemm`,
+weight [2048, 4096]: 28/122880 elements, max abs diff 0.0078125), which is
+amplified by MoE and 40 attention/MLP layers and flips the sampled token at
+decode step 11 (328 -> 1558). When the prompt is actually 64 tokens, graph and
+eager are bit-identical at every exposed piece boundary (>4M elements), so the
+issue is the padded prefill shape, not graph capture or PLE/QSA boundaries.
+
+This PR makes `FULL_DECODE_ONLY` the runtime default for Qwen4Exp architectures
+(`Qwen4ExpForCausalLM`, `Qwen4ExpForConditionalGeneration`) when no explicit
+opt-in is set. Users who want piecewise compilation can set
+`additional_config={"enable_qwen4_piecewise_cudagraph": true}`.
+
+This is a config-layer workaround for correctness; the underlying Ascend GEMM /
+MoE shape-invariance issue is tracked separately.
+
+### Does this PR introduce any user-facing change?
+
+Yes — release_notes/fragments/<PR_NUMBER>.yaml. The default cudagraph mode for
+Qwen4Exp on Ascend changes from `FULL_AND_PIECEWISE` to `FULL_DECODE_ONLY`;
+prefill runs eagerly without capture-size padding. Users can opt back into
+piecewise mode via `additional_config.enable_qwen4_piecewise_cudagraph=true`.
+
+### How was this patch tested?
+
+- Unit tests (`tests/ut/test_platform_qwen4_cudagraph.py`): default override,
+  explicit `FULL_DECODE_ONLY`, piecewise opt-in, `enforce_eager`, other models,
+  and xlite graph decision untouched (7/7 passed locally with the patch applied).
+- Isolated GEMM repro (same 910B2, seed=42, `torch.ops.vllm.unquantized_gemm`,
+  x[M, 4096] / W[2048, 4096] bf16): M=60 vs M=64 gives 28/122880 differing
+  elements across 22 rows even with bit-identical input prefixes (CPU control:
+  0 diff).
+- e2e gate on Qwen4-35B-A3B-w4a8 (Ascend 910B2, max_num_seqs=32, MTP-3):
+  `FULL_DECODE_ONLY` / eager / compile_only pass 20/20 bit-identical;
+  `FULL_AND_PIECEWISE` 19/20.
+- Performance (12-24 ABBA, same config): `FULL_DECODE_ONLY` vs
+  `FULL_AND_PIECEWISE` shows +3.78% ~ +4.27% output throughput and -4.27% ~
+  -5.55% TPOT in 3/4 cells; one cell is within the A/A noise band. No
+  throughput regression is claimed outside the noise band.
+- NPU CI for the new unit tests is requested.
+
+### Checklist
+
+- [x] Boundary and edge-case coverage (unit tests)
+- [x] Regression tests (gate 20/20)
+- [x] Release note fragment
+- [ ] Performance impact measured on device (existing ABBA data attached)
+```
+
+---
+
+## 4. 验证清单（提交前）
+
+- [ ] 从 `vllm-project/vllm-ascend` 最新 `main` 建本人 fork 分支，应用 `A_platform_patch.diff`；
+- [ ] 放入 `A_test_qwen4_default_cudagraph.py` 与 `A_release_note_fragment.yaml`；
+- [ ] 本地跑 `pytest -q tests/ut/test_platform_qwen4_cudagraph.py`；
+- [ ] 云端 910B 跑一次 g12 gate 20/20 冒烟（可选 perf 复核，不与根因复现同时占 NPU）；
+- [ ] 确认 `Signed-off-by` 与 GitHub 账号邮箱一致，`git status` 干净；
+- [ ] 再查一次 #27839 是否已有新 linked PR；
+- [ ] push 到本人公开 fork（固定时间戳）→ 开 PR → `Fixes #27839`。

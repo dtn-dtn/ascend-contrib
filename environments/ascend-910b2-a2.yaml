@@ -1,0 +1,9 @@
+id: ascend-910b2-a2
+hardware: Ascend 910B2 (A2), 1 card
+torch: 2.10.0+cpu
+torch_npu: 2.10.0.post7
+cann: 9.3.0.P257
+notes: >
+  source /usr/local/Ascend/ascend-toolkit/set_env.sh,
+  /usr/local/Ascend/cann-9.3.0.P257/set_env.sh,
+  /usr/local/Ascend/nnal/atb/set_env.sh --cxx_abi=1

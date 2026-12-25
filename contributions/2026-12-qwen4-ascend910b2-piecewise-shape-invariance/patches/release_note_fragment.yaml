@@ -1,0 +1,5 @@
+pr: <PR_NUMBER>
+entries:
+  - category: bugfix
+    text: Default Qwen4Exp on Ascend to FULL_DECODE_ONLY cudagraph mode so prefill does not run through padded piecewise graphs, aligning the runtime default with the published Qwen4 recipes. Set additional_config.enable_qwen4_piecewise_cudagraph=true to opt back into FULL_AND_PIECEWISE.
+    model: qwen4-exp

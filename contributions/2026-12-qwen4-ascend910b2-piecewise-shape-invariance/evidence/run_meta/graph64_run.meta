@@ -1,0 +1,14 @@
+mode=graph_full
+start_utc=2026-12-25T01:48:30+00:00
+vllm_commit=62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
+ascend_commit=f76408ca5744871adfe43a15a31a458d973b45fd
+model_config_sha256=66577c3411117b1206319297650753079c64467fe06328f07b8f9051635aefec
+cache_root=/root/qwen4_dp_gf_1798163310_cache
+mode_args=--compilation-config {"cudagraph_mode":"FULL_AND_PIECEWISE"}
+mtp_args=--speculative-config {"method":"mtp","num_speculative_tokens":3}
+server_ready_utc=2026-12-25T01:54:36+00:00
+driver_rc=0
+end_utc=2026-12-25T01:55:03+00:00
+n_calls=44
+n_eager=0
+n_tensor_files=1105

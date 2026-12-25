@@ -1,0 +1,17 @@
+=== graph_full64 (actual 64 tokens, no padding) vs eager64, ALL 64 rows
+  call1 out0 mixed_qkv                           maxd=0 ndiff=0/524288 (0.0000%)
+  call1 out1 b                                   maxd=0 ndiff=0/2048 (0.0000%)
+  call1 out2 a                                   maxd=0 ndiff=0/2048 (0.0000%)
+  call1 out4 z                                   maxd=0 ndiff=0/262144 (0.0000%)
+  call1 out6 L00.in.hidden                       maxd=0 ndiff=0/524288 (0.0000%)
+  call1 out7 L00.attn.injection                  maxd=0 ndiff=0/256 (0.0000%)
+  call2 pre0 core_attn_out                       maxd=0 ndiff=0/262144 (0.0000%)
+  call2 out0 conv_input                          maxd=0 ndiff=0/524288 (0.0000%)
+  call2 out1 gated_output                        maxd=0 ndiff=0/524288 (0.0000%)
+  call2 out2 pre_ple hidden                      maxd=0 ndiff=0/524288 (0.0000%)
+  call3 pre0 L01.attn.hidden                     maxd=0 ndiff=0/524288 (0.0000%)
+  call3 out6 L01.attn.injection                  maxd=0 ndiff=0/256 (0.0000%)
+
+graph64 tokens: [760, 1156, 3766, 264, 1898, 440, 1330, 3983, 321, 836, 9341, 2600, 318, 29567, 791, 2018]
+eager64 tokens: [760, 1156, 3766, 264, 1898, 440, 1330, 3983, 321, 836, 9341, 2600, 318, 29567, 791, 2018]
+tokens equal: True

@@ -1,0 +1,55 @@
+A records 243 B records 243
+sample keys: [('language_model.model.layers.0.linear_attn', 'gdn_norm', 'norm_out'), ('language_model.model.layers.0.linear_attn', 'gdn_norm', 'z'), ('language_model.model.layers.1.linear_attn', 'gdn_norm', 'norm_out')]
+=== layer0 linear_attn sub-op split (eager60 vs eager64, rows[:60])
+  layers gdn_proj.mixed_qkv                    maxd=0 ndiff=0/491520 (0.0000%)
+  layers gdn_core.core_attn_out                maxd=0 ndiff=0/245760 (0.0000%)
+  layers gdn_norm.norm_out                     maxd=0 ndiff=0/245760 (0.0000%)
+  layers gdn_norm.z                            maxd=0 ndiff=0/245760 (0.0000%)
+  layers gdn_out.out                           maxd=0.0078125 ndiff=28/122880 (0.0228%)
+  layers gdn_proj.mixed_qkv                    maxd=0.03125 ndiff=39913/491520 (8.1203%)
+  layers gdn_core.core_attn_out                maxd=0.000244141 ndiff=86369/245760 (35.1436%)
+  layers gdn_norm.norm_out                     maxd=0.015625 ndiff=84837/245760 (34.5203%)
+  layers gdn_norm.z                            maxd=0.03125 ndiff=10381/245760 (4.2240%)
+  layers gdn_out.out                           maxd=0.03125 ndiff=55352/122880 (45.0456%)
+  layers gdn_proj.mixed_qkv                    maxd=0.984375 ndiff=449564/491520 (91.4640%)
+  layers gdn_core.core_attn_out                maxd=0.0022583 ndiff=228090/245760 (92.8101%)
+  layers gdn_norm.norm_out                     maxd=0.194305 ndiff=231450/245760 (94.1772%)
+  layers gdn_norm.z                            maxd=0.734375 ndiff=205391/245760 (83.5738%)
+  layers gdn_out.out                           maxd=0.112305 ndiff=114805/122880 (93.4285%)
+  layers gdn_proj.mixed_qkv                    maxd=0.949219 ndiff=461712/491520 (93.9355%)
+  layers gdn_core.core_attn_out                maxd=0.000733376 ndiff=235217/245760 (95.7100%)
+  layers gdn_norm.norm_out                     maxd=0.199219 ndiff=237092/245760 (96.4730%)
+  layers gdn_norm.z                            maxd=0.679688 ndiff=212867/245760 (86.6158%)
+  layers gdn_out.out                           maxd=0.0859375 ndiff=118565/122880 (96.4884%)
+
+=== all linear layers gdn_norm vs gdn_out summary
+  language_model.model.layers.0.linear_attn            norm_ndiff=    0 maxd=0 | out_ndiff=    28 maxd=0.007812
+  language_model.model.layers.1.linear_attn            norm_ndiff=84837 maxd=0.01562 | out_ndiff= 55352 maxd=0.03125
+  language_model.model.layers.10.linear_attn           norm_ndiff=231450 maxd=0.1943 | out_ndiff=114805 maxd=0.1123
+  language_model.model.layers.12.linear_attn           norm_ndiff=237092 maxd=0.1992 | out_ndiff=118565 maxd=0.08594
+  language_model.model.layers.13.linear_attn           norm_ndiff=239162 maxd=0.09961 | out_ndiff=119216 maxd=0.07129
+  language_model.model.layers.14.linear_attn           norm_ndiff=236752 maxd=0.2637 | out_ndiff=118384 maxd=0.1411
+  language_model.model.layers.16.linear_attn           norm_ndiff=239192 maxd=0.2695 | out_ndiff=119449 maxd=0.2178
+  language_model.model.layers.17.linear_attn           norm_ndiff=240207 maxd=0.168 | out_ndiff=120021 maxd=0.1036
+  language_model.model.layers.18.linear_attn           norm_ndiff=239797 maxd=0.377 | out_ndiff=119720 maxd=0.21
+  language_model.model.layers.2.linear_attn            norm_ndiff=167230 maxd=0.07031 | out_ndiff= 86174 maxd=0.04688
+  language_model.model.layers.20.linear_attn           norm_ndiff=241297 maxd=0.5801 | out_ndiff=120577 maxd=0.2397
+  language_model.model.layers.21.linear_attn           norm_ndiff=242181 maxd=0.2915 | out_ndiff=120688 maxd=0.2698
+  language_model.model.layers.22.linear_attn           norm_ndiff=240428 maxd=0.2891 | out_ndiff=120167 maxd=0.2416
+  language_model.model.layers.24.linear_attn           norm_ndiff=240848 maxd=0.5947 | out_ndiff=120663 maxd=0.8457
+  language_model.model.layers.25.linear_attn           norm_ndiff=241065 maxd=4.172 | out_ndiff=119703 maxd=1.99
+  language_model.model.layers.26.linear_attn           norm_ndiff=241528 maxd=1.51 | out_ndiff=120540 maxd=0.7256
+  language_model.model.layers.28.linear_attn           norm_ndiff=242068 maxd=0.9688 | out_ndiff=120722 maxd=0.6143
+  language_model.model.layers.29.linear_attn           norm_ndiff=241003 maxd=3.906 | out_ndiff=120282 maxd=1.592
+  language_model.model.layers.30.linear_attn           norm_ndiff=240970 maxd=1.959 | out_ndiff=120666 maxd=0.7373
+  language_model.model.layers.32.linear_attn           norm_ndiff=242587 maxd=0.5547 | out_ndiff=121062 maxd=0.3955
+  language_model.model.layers.33.linear_attn           norm_ndiff=239634 maxd=4.758 | out_ndiff=119359 maxd=2.664
+  language_model.model.layers.34.linear_attn           norm_ndiff=243083 maxd=3.045 | out_ndiff=121251 maxd=1.191
+  language_model.model.layers.36.linear_attn           norm_ndiff=229274 maxd=2.648 | out_ndiff=120560 maxd=5.25
+  language_model.model.layers.37.linear_attn           norm_ndiff=240309 maxd=2.963 | out_ndiff=119940 maxd=1.289
+  language_model.model.layers.38.linear_attn           norm_ndiff=242665 maxd=2.399 | out_ndiff=121140 maxd=1.566
+  language_model.model.layers.4.linear_attn            norm_ndiff=223004 maxd=0.05356 | out_ndiff=108072 maxd=0.03906
+  language_model.model.layers.5.linear_attn            norm_ndiff=227795 maxd=0.1016 | out_ndiff=111327 maxd=0.08789
+  language_model.model.layers.6.linear_attn            norm_ndiff=224606 maxd=0.2422 | out_ndiff=109227 maxd=0.2188
+  language_model.model.layers.8.linear_attn            norm_ndiff=231699 maxd=0.1973 | out_ndiff=115355 maxd=0.0838
+  language_model.model.layers.9.linear_attn            norm_ndiff=234022 maxd=0.1016 | out_ndiff=115855 maxd=0.05908

@@ -1,0 +1,21 @@
+id: <YYYY-MM-model-hw-topic-short-id>
+title: <one-line title>
+kind: fix            # fix | perf | feature | investigation
+status: drafted      # drafted | posted | under-review | merged | rejected | workaround
+created: <YYYY-MM-DD>
+axes:
+  framework: [vllm-ascend]
+  model: [<MODEL_ID>]
+  hardware: [<HW_ENV_ID>]
+  topic: [<TOPIC>]
+upstream:
+  repo: vllm-project/vllm-ascend
+  issues: []
+  prs: []
+environment_refs: [<HW_ENV_ID>]
+evidence_level: [测]
+fingerprint:
+  model_config_sha256: ""
+  framework_commit: ""
+artifacts: []
+external_archive: ""

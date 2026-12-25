@@ -1,0 +1,18 @@
+=== graph_full piece boundaries vs eager 64-token prompt, rows[:60]
+  call1 mixed_qkv                                maxd=0 ndiff=0/491520 (0.0000%)
+  call1 b                                        maxd=0 ndiff=0/1920 (0.0000%)
+  call1 a                                        maxd=0 ndiff=0/1920 (0.0000%)
+  call1 z                                        maxd=0 ndiff=0/245760 (0.0000%)
+  call1 hidden (=L00.in)                         maxd=0 ndiff=0/491520 (0.0000%)
+  call2 pre0 core_attn_out                       maxd=0 ndiff=0/245760 (0.0000%)
+  call2 out0 conv_input                          maxd=0 ndiff=0/491520 (0.0000%)
+  call2 out1 gated_output                        maxd=0 ndiff=0/491520 (0.0000%)
+  call2 out2 pre_ple hidden                      maxd=0 ndiff=0/491520 (0.0000%)
+  call3 pre0 L01.attn.hidden                     maxd=0 ndiff=0/491520 (0.0000%)
+  call3 out6 L01.attn.injection                  maxd=0 ndiff=0/240 (0.0000%)
+
+=== all 64 rows: graph call1 mixed_qkv vs eager64 (rows 60..63 differ?)
+  rows 0..59 maxd=0 ndiff=0
+  rows 60..63 maxd=38.6875 ndiff=32708/32768
+  hidden rows 0..59 maxd=0 ndiff=0
+  hidden rows 60..63 maxd=0.0293274 ndiff=32768/32768
