@@ -34,6 +34,7 @@ upstream open-source repositories.
 ```text
 .
 ├── README.md                 # 本文件（矩阵自动生成）
+├── SHA256SUMS.txt            # 全仓唯一文件哈希清单
 ├── registry.yaml             # 唯一索引：列出所有贡献 id 与路径
 ├── CONTRIBUTING.md           # 命名、meta.yaml 规范、脱敏与 DCO 要求
 ├── frameworks/               # 框架版本锚点与上游 issue/PR 映射
@@ -46,7 +47,7 @@ upstream open-source repositories.
 │       ├── README.md         # 一页摘要
 │       ├── patches/          # 可公开 patch / UT / release note
 │       ├── repro/            # 最小复现脚本与结果
-│       └── evidence/         # 脱敏后的关键日志、分析文本、SHA256
+│       └── evidence/         # 脱敏后的关键日志与分析文本
 ├── _templates/contribution/  # 新建贡献时复制的模板
 └── tools/                    # validate.py / build_matrix.py
 ```

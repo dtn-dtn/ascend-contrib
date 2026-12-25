@@ -11,7 +11,7 @@ Target: vllm-ascend @ f76408ca5744871adfe43a15a31a458d973b45fd
 
 Command to reproduce:
     cd <your-vllm-ascend-fork>
-    git apply --check ../submission/line_a_config_fix/0001-qwen4-default-full-decode-only.patch
-    git apply ../submission/line_a_config_fix/0001-qwen4-default-full-decode-only.patch
-    cp ../submission/line_a_config_fix/test_platform_qwen4_cudagraph.py tests/ut/
+    git apply --check <this-repo>/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance/patches/0001-qwen4-default-full-decode-only.patch
+    git apply <this-repo>/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance/patches/0001-qwen4-default-full-decode-only.patch
+    cp <this-repo>/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance/patches/test_platform_qwen4_cudagraph.py tests/ut/
     pytest -q tests/ut/test_platform_qwen4_cudagraph.py

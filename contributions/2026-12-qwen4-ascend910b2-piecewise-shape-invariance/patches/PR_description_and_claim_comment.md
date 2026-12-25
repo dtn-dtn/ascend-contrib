@@ -127,8 +127,8 @@ piecewise mode via `additional_config.enable_qwen4_piecewise_cudagraph=true`.
 
 ## 4. 验证清单（提交前）
 
-- [ ] 从 `vllm-project/vllm-ascend` 最新 `main` 建本人 fork 分支，应用 `A_platform_patch.diff`；
-- [ ] 放入 `A_test_qwen4_default_cudagraph.py` 与 `A_release_note_fragment.yaml`；
+- [ ] 从 `vllm-project/vllm-ascend` 最新 `main` 建本人 fork 分支，应用本目录 `0001-qwen4-default-full-decode-only.patch`；
+- [ ] 放入本目录 `test_platform_qwen4_cudagraph.py` 与 `release_note_fragment.yaml`；
 - [ ] 本地跑 `pytest -q tests/ut/test_platform_qwen4_cudagraph.py`；
 - [ ] 云端 910B 跑一次 g12 gate 20/20 冒烟（可选 perf 复核，不与根因复现同时占 NPU）；
 - [x] 确认 `Signed-off-by` 与 GitHub 账号邮箱一致，`git status` 干净；

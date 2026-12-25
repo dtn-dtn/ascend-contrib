@@ -16,7 +16,7 @@ cp -r _templates/contribution contributions/2026-12-<model>-<hw>-<topic>-<short-
 - `upstream`: `repo`, `issues`, `prs`
 - `environment_refs`: 指向 `environments/*.yaml` 的 ID
 - `evidence_level`: 证据等级列表，`[官]` 官方资料、`[测]` 原始实测、`[论]` 整理汇总、`[推]` 待验证推断
-- `artifacts`: 仓库内相对路径 + sha256
+- 全仓文件哈希统一维护在根目录 `SHA256SUMS.txt`（单份清单，不重复建子清单）
 
 ## 3. 状态机
 

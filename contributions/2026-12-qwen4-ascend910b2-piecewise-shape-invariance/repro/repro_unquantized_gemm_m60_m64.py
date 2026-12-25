@@ -16,10 +16,10 @@ x[M, 4096] and W[2048, 4096]. This script isolates that single GEMM: identical
 first 60 rows of x and identical W, only M differs (60 vs 64).
 
 Run on Ascend NPU (after sourcing CANN set_env.sh):
-    python3 B_repro_unquantized_gemm_m60_m64.py --device npu:0 --out result.json
+    python3 repro_unquantized_gemm_m60_m64.py --device npu:0 --out result.json
 
 Sanity check on CPU (expected: bit-identical):
-    python3 B_repro_unquantized_gemm_m60_m64.py --device cpu
+    python3 repro_unquantized_gemm_m60_m64.py --device cpu
 """
 
 import argparse

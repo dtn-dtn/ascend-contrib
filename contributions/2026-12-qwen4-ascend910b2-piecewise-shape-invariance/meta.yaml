@@ -22,7 +22,6 @@ first_release:
   commit: acb202ef9b30ff55d62c6d775fb123a9792cecb8
   utc: 2026-12-25T02:40:10Z
   evidence_path: https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance
-artifacts: []
 external_archive: >
   First-release commit acb202ef9b30ff55d62c6d775fb123a9792cecb8 in https://github.com/dtn-dtn/ascend-contrib (local flat snapshot kept at
   experiments/2026-12-25_qwen4_piecewise_deep_probe/submission/).

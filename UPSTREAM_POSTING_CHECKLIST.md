@@ -24,8 +24,7 @@
 ## Step 3 — 线 A 配置层 PR（止血）
 
 - Fork `vllm-project/vllm-ascend` → `dtn-dtn/vllm-ascend`
-- 应用补丁：`bash scripts/apply_line_a_to_fork.sh <fork目录>`
-  或手动：`git apply .../patches/0001-qwen4-default-full-decode-only.patch`，
+- 应用补丁：`git apply .../patches/0001-qwen4-default-full-decode-only.patch`，
   拷贝 `test_platform_qwen4_cudagraph.py` 到 `tests/ut/`、
   `release_note_fragment.yaml` 到 `release_notes/fragments/<PR_NUMBER>.yaml`
 - 本地执行 `pytest -q tests/ut/test_platform_qwen4_cudagraph.py`（已实测 7/7）
@@ -35,5 +34,6 @@
 
 ## 后续（线 B 内核层 fix）
 
-云端算子参数扫描（`/data/q4_kernel_scan/`）完成后，把触发边界、CPU 参考误差、
-分块规避结果整理为独立报告，视上游反馈决定是否起草内核层 PR。
+52 组算子参数扫描已完成，报告与原始数据见
+`.../evidence/kernel_scan/REPORT.md`（28/52 组触发；触发边界、CPU 参考误差、
+分块规避结果均已归档）。视上游反馈决定是否起草 CANN BLAS 侧内核层 PR。

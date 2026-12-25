@@ -2,7 +2,7 @@
 
 > 证据等级 [测]：Ascend 910B2，vllm-ascend `f76408ca`，vllm `62d4bc3c`，
 > torch `2.10.0+cpu` / torch_npu `2.10.0.post7` / CANN `9.3.0.P257`。
-> 脚本 `kernel_scan.py`（52 组，0 错误，计算耗时 4.2s），原始结果 `kernel_scan_out/cases.jsonl`。
+> 云端扫描（52 组，0 错误，计算耗时 4.2s），原始结果见本目录 `cases.jsonl`。
 
 ## 结论
 
@@ -26,6 +26,6 @@
 
 | 文件 | 内容 |
 |---|---|
-| `kernel_scan_out/cases.jsonl` | 52 组逐组统计（M/K/N/dtype/入口/CPU 参考/分块/确定性） |
-| `kernel_scan_out/summary.json` | `n_cases=52, non_invariant_cases=28, elapsed_s=4.2` |
-| `kernel_scan_out/run.log` | 云端运行日志 |
+| `cases.jsonl` | 52 组逐组统计（M/K/N/dtype/入口/CPU 参考/分块/确定性） |
+| `summary.json` | `n_cases=52, non_invariant_cases=28, elapsed_s=4.2` |
+| `run.log` | 云端运行日志 |

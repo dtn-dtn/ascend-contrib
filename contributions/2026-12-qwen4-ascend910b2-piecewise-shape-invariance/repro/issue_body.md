@@ -103,6 +103,7 @@ if the maintainers agree on the target layer (ops/linear.py vs CANN BLAS configu
 ## 状态与发送前检查
 
 - [x] 云端 910B 已跑 `repro_unquantized_gemm_m60_m64.py`（`torch.ops.vllm.unquantized_gemm`），NPU/CPU 结果 JSON 已落在本目录（`result_npu.json` / `result_cpu.json`）。
-- [ ] 上传 `repro_unquantized_gemm_m60_m64.py`、两份 result JSON 与 `line_b_kernel_repro/evidence_pass8.txt` 作为附件。
-- [ ] 正文里的哈希/版本与 `analysis_out/*_run.meta` 一致。
+- [ ] 上传本目录 `repro_unquantized_gemm_m60_m64.py`、`result_npu.json`、`result_cpu.json`
+  与 `../evidence/evidence_pass8.txt` 作为附件。
+- [ ] 正文里的哈希/版本与 `../evidence/run_meta/*.meta` 一致。
 - [ ] 用本人 GitHub 账号发 issue，保留 URL 与时间戳；首发证据见 https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8。
