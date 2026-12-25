@@ -106,7 +106,13 @@ No CLI flag or config schema change.
       `0001-ascend-shape-invariant-unquantized-gemm.patch`，拷贝
       `test_linear_shape_invariance.py` 到 `tests/ut/`
 - [ ] 在匹配版本的 CI 环境跑完整 `pytest`（含 conftest）
-- [ ] 若端到端 ABBA 结果已产出，把吞吐/TPOT/TTFT 与噪声带判定回填到
-      "Known trade-offs" 第 2 条（未测时保持不宣称收益）
+- [ ] 若端到端 ABBA（Gate 4）结果已产出，按以下口径把吞吐/TPOT/TTFT 判定回填到
+      正文 "Known trade-offs" 第 2 条（未测时保持不宣称收益）：
+  - 矩阵：2 并发(32/8) × 2 输入长度(1024/2048) × 2 重复，orig vs patched 回文
+    ABBA 共 16 轮；唯一变量 `ops/linear.py`，`FULL_AND_PIECEWISE` 固定，
+    256 prompts / output 128 / 每轮全新 `VLLM_CACHE_ROOT`；
+  - 判定：沿用 12-22 A/A 复位噪声带（吞吐 T=2.51%、TPOT P50=2.34%、
+    TTFT P50=8.12%、TTFT P99=24.11%；相对百分比本身即 3×N，不再乘 3），
+    带内记「未证实」并诚实登记负收益，不把单负载调参升格为全矩阵结论。
 - [ ] `git commit -s`（DCO 签署，不要手写 `Signed-off-by`）
 - [ ] 开 PR 并关联线 B 根因 issue 与 #27839
