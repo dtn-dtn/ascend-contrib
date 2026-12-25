@@ -2,12 +2,21 @@
 
 ## 1. 新建一条贡献
 
+主目录树按 **hardware/<hw>/models/<model>/<贡献id>** 分层，硬件目录名与
+`environments/<hw>.yaml` 的 `id` 一致，模型目录名与 `meta.yaml` 的 `axes.model[0]`
+一致。全部用小写 kebab-case：
+
 ```bash
-cp -r _templates/contribution contributions/2026-12-<model>-<hw>-<topic>-<short-id>
+HW=ascend-910b2-a2
+MODEL=qwen4-35b-a3b-w4a8
+CID=2026-12-<topic>-<short-id>
+mkdir -p "hardware/$HW/models/$MODEL"
+cp -r _templates/contribution "hardware/$HW/models/$MODEL/$CID"
 ```
 
-命名用小写 kebab-case，以 `YYYY-MM` 开头，明确包含模型与硬件；同一问题跨多个
-模型/硬件时**共用一条贡献目录**，在 `meta.yaml` 的 `axes` 里列多个值。
+随后在 `registry.yaml` 注册 `id` 与 `path`，运行 `python3 tools/build_matrix.py`
+更新矩阵。同一问题跨多个模型/硬件时**共用一条贡献目录**，在 `meta.yaml` 的
+`axes` 里列多个值，目录按首个硬件/模型归档。
 
 ## 2. meta.yaml 必填字段
 
@@ -37,3 +46,12 @@ cp -r _templates/contribution contributions/2026-12-<model>-<hw>-<topic>-<short-
 上游（Apache-2.0 + DCO 1.1，开发者来源声明）提交使用本人 GitHub 账号与
 已验证邮箱，执行 `git commit -s` 生成 `Signed-off-by` 行；开启 commit signing
 以获得 `Verified` 标记。先在仓库推送/发 issue 固定时间戳，再向上游开 PR。
+
+## 6. 分支管理
+
+- `main` 是唯一长期分支，保存全部 `hardware/<hw>/models/<model>/...` 目录。
+- **不按硬件×模型建长期分支**：同一修复常跨多个组合，长期分支会造成分叉、
+  合并冲突与证据 URL 漂移；组合区分由目录树与 `meta.yaml` 的 `axes` 承担。
+- 具体 PR 从 `main` 拉临时分支，命名 `pr/<hw>/<model>/<short-id>`；回合并入
+  `main` 后删除该分支。
+- 已公开的证据用 commit hash 固定（如首发提交 `acb202e`），与分支存续无关。

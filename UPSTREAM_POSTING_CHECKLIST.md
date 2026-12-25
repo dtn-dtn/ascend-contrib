@@ -3,12 +3,15 @@
 首发证据（已公开，DCO 签署）：`https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8`
 贡献证据目录：`https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance`
 
+下文 `.../` 为当前贡献目录：
+`hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance`。
+
 按顺序执行，全部由本人 GitHub 账号操作：
 
 ## Step 1 — #27839 认领评论（固定时间戳，防撞车）
 
 - 目标：`https://github.com/vllm-project/vllm-ascend/issues/27839`
-- 文本：`contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance/patches/PR_description_and_claim_comment.md` 第 1 节
+- 文本：`.../patches/PR_description_and_claim_comment.md` 第 1 节
 - 当前状态：open / 0 评论 / 无 assignee / 无 linked PR（2026-12-25 10:40 CST 核对）
 
 ## Step 2 — 线 B 根因 issue（先发，固定发现权）

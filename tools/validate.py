@@ -58,6 +58,22 @@ def main():
                 errors.append("%s: unknown environment_ref %s" % (cid, e))
         if meta.get("id") != cid:
             errors.append("%s: id mismatch in meta.yaml" % cid)
+        parts = rel.replace("\\", "/").split("/")
+        if (
+            len(parts) != 5
+            or parts[0] != "hardware"
+            or parts[2] != "models"
+            or parts[4] != cid
+        ):
+            errors.append("%s: path must be hardware/<hw>/models/<model>/<id>" % cid)
+        else:
+            hw_dir, model_dir = parts[1], parts[3]
+            if not os.path.isfile(os.path.join(ROOT, "environments", hw_dir + ".yaml")):
+                errors.append("%s: missing environments/%s.yaml" % (cid, hw_dir))
+            if hw_dir not in meta.get("axes", {}).get("hardware", []):
+                errors.append("%s: hardware dir %s not in axes.hardware" % (cid, hw_dir))
+            if model_dir not in meta.get("axes", {}).get("model", []):
+                errors.append("%s: model dir %s not in axes.model" % (cid, model_dir))
         posted = meta.get("status") != "drafted"
         for base, _, files in os.walk(os.path.join(ROOT, rel)):
             for fn in files:

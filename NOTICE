@@ -6,7 +6,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 This repository contains:
   - Original measurement artifacts, analysis outputs, a minimal GEMM
     reproduction script, and contribution drafts prepared for upstream.
-  - contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance/patches/
+  - hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/
     0001-qwen4-default-full-decode-only.patch and
     test_platform_qwen4_cudagraph.py, derived from
     vllm-project/vllm-ascend (Apache-2.0). Upstream copyright notices are

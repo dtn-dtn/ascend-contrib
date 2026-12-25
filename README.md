@@ -4,10 +4,10 @@ A single repository for tracking **framework x model x hardware** contributions
 (patches, unit tests, minimal reproductions and measured evidence) that target
 upstream open-source repositories.
 
-> 设计要点：目录不按「模型 × 硬件」做笛卡尔积（会随组合数爆炸，且同一修复常跨
-> 多个模型/硬件）；而是**一条 PR / issue 一个自包含目录**，由 `registry.yaml`
-> 与每条的 `meta.yaml` 提供多维索引。`README.md` 中的矩阵由 `tools/build_matrix.py`
-> 自动生成，不要手改标记之间的内容。
+> 设计要点：主目录树按 **hardware → model → contributions** 三层组织，每条
+> PR / issue 一个自包含目录；`framework` 与 `topic` 等维度由 `meta.yaml` 与
+> `registry.yaml` 提供，不建四维笛卡尔积空目录。`README.md` 中的矩阵由
+> `tools/build_matrix.py` 自动生成，不要手改标记之间的内容。
 
 ## 维度约定 (axes)
 
@@ -26,7 +26,7 @@ upstream open-source repositories.
 <!-- MATRIX:START -->
 | Framework | Model | Hardware | Topic | Kind | Status | Title | Path |
 |---|---|---|---|---|---|---|---|
-| vllm-ascend | Qwen4-35B-A3B-w4a8 | Ascend-910B2-A2 | cudagraph, shape-invariance, gemm | fix | drafted | Ascend unquantized_gemm shape non-invariance under FULL_AND_PIECEWISE prefill padding | `contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance` |
+| vllm-ascend | qwen4-35b-a3b-w4a8 | ascend-910b2-a2 | cudagraph, shape-invariance, gemm | fix | drafted | Ascend unquantized_gemm shape non-invariance under FULL_AND_PIECEWISE prefill padding | `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance` |
 <!-- MATRIX:END -->
 
 ## 目录结构
@@ -39,15 +39,18 @@ upstream open-source repositories.
 ├── CONTRIBUTING.md           # 命名、meta.yaml 规范、脱敏与 DCO 要求
 ├── frameworks/               # 框架版本锚点与上游 issue/PR 映射
 │   └── vllm-ascend/versions.yaml
-├── environments/             # 硬件 + CANN/CUDA + 驱动指纹库（被 meta.yaml 引用）
+├── environments/             # 硬件 + CANN/CUDA + 驱动指纹库（id 与 hardware/ 目录名一致）
 │   └── ascend-910b2-a2.yaml
-├── contributions/            # 每条贡献一个目录（自包含）
-│   └── <YYYY-MM-model-hw-topic-short-id>/
-│       ├── meta.yaml         # 维度、状态、上游链接、证据等级、产物清单
-│       ├── README.md         # 一页摘要
-│       ├── patches/          # 可公开 patch / UT / release note
-│       ├── repro/            # 最小复现脚本与结果
-│       └── evidence/         # 脱敏后的关键日志与分析文本
+├── hardware/                 # 主目录树：hardware/<hw>/models/<model>/<YYYY-MM-topic-short-id>/
+│   └── ascend-910b2-a2/      # 对应 environments/ascend-910b2-a2.yaml
+│       └── models/
+│           └── qwen4-35b-a3b-w4a8/
+│               └── 2026-12-piecewise-shape-invariance/
+│                   ├── meta.yaml   # 维度、状态、上游链接、证据等级
+│                   ├── README.md   # 一页摘要
+│                   ├── patches/    # 可公开 patch / UT / release note
+│                   ├── repro/      # 最小复现脚本与结果
+│                   └── evidence/   # 脱敏后的关键日志与分析文本
 ├── _templates/contribution/  # 新建贡献时复制的模板
 └── tools/                    # validate.py / build_matrix.py
 ```

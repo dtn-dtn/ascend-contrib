@@ -17,5 +17,4 @@ evidence_level: [测]
 fingerprint:
   model_config_sha256: ""
   framework_commit: ""
-artifacts: []
 external_archive: ""
