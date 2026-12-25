@@ -1,0 +1,9 @@
+{
+  "device": "npu:0",
+  "gemm": "torch.ops.vllm.unquantized_gemm",
+  "torch": "2.10.0+cpu",
+  "n_cases": 52,
+  "non_invariant_cases": 28,
+  "elapsed_s": 4.2,
+  "cases_file": "/data/q4_kernel_scan/out/cases.jsonl"
+}

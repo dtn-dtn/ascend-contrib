@@ -1,0 +1,15 @@
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+device=npu:0 gemm=torch.ops.vllm.unquantized_gemm torch=2.10.0+cpu
+[W1225 02:44:13.561743551 NPUCachingAllocator.cpp:204] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+progress 10/52 (2.6s) non_invariant=1
+progress 20/52 (3.1s) non_invariant=7
+progress 30/52 (3.7s) non_invariant=12
+progress 40/52 (4.1s) non_invariant=17
+progress 50/52 (4.2s) non_invariant=26
+progress 52/52 (4.2s) non_invariant=28
+DONE {"device": "npu:0", "gemm": "torch.ops.vllm.unquantized_gemm", "torch": "2.10.0+cpu", "n_cases": 52, "non_invariant_cases": 28, "elapsed_s": 4.2, "cases_file": "/data/q4_kernel_scan/out/cases.jsonl"}
