@@ -57,6 +57,27 @@
 与数值基线变化，仍需 CANN BLAS 侧让 BF16 GEMM 归约顺序不依赖 M。
 MoE grouped GEMM 尚未做内核级独立隔离，建议由维护者/CANN 侧继续核查。
 
+## 可选协作项（不占 PR 名额）：热缓存启动崩溃的 NPU 验证证据
+
+- 问题：`FULL_AND_PIECEWISE` 热缓存重启抛 `ValueError: too many values to unpack
+  (expected 13 / 23)`，与线 A/线 B 的数值漂移是**独立根因**，不在两条线的补丁范围内。
+- 根因 [测]：`compiler_interface.py:179` 的 `cache_path = os.path.join(cache_dir, key)`
+  中 `key` 为 `artifact_compile_range_{start}_{end}_subgraph_{graph_index}`，不含图身份
+  与输入契约（arity/dtype）；`FULL_AND_PIECEWISE` 多图编译互相覆盖（实证：失败缓存根
+  `subgraph_1 = graph_45` 为 13 入参，同套连续层图应为 16 入参），重启加载错配产物。
+- 不另提 PR：上游已有同根因 open PR（2026-12-25 14:16 CST 复核，仍 open、非 draft）：
+  - `#24842` `[BugFix][Compilation] Cache only the top-level npugraph_ex artifact`
+    （`lcz479`）：只发布 top-level 产物 + `_artifact_signature(example_inputs)` 版本化路径，
+    恰好覆盖本覆盖/错配场景。
+  - `#24783` `Guard npugraph_ex cache replay against kernel signature mismatch`
+    （`lcz479`）：读侧校验入参解包数量，不符则重编译。
+- 可做的差异化贡献（无需再造轮子）：在两 PR 下补真实 NPU 复现素材——缓存根
+  `qwen4_graph_abba_c32_cache` + 重启即 `expected 13` 的 `server.log`；两 PR 现有 UT
+  均为 CPU stub，正文注明 "Verification with the original NPU artifacts is pending"。
+  或在本地分支 cherry-pick `#24842` / `#24783` 做一次「热缓存重启 0 失败」验证并回报结果。
+- 证据来源：本地实验归档 `experiments/2026-12-24_root_cause_gate_and_cache/根因核对报告.md`
+  （未入本公开仓；如需对外提供，脱敏后补入本贡献目录 `evidence/`）。
+
 ## 相关/重叠的上游 PR（非本人提交，注意区分）
 
 - `https://github.com/vllm-project/vllm-ascend/pull/28388` — `[BugFix][Qwen4] Default A2 BF16 TP2 QSA LoRA and MTP to decode-only graphs`
