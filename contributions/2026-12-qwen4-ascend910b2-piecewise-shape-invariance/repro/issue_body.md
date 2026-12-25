@@ -1,7 +1,8 @@
 # 线 B：算子根因 issue 正文（草稿）
 
-> 建议仓库：`vllm-project/vllm-ascend`（与 #27839 同仓），待云端跑完 `repro_unquantized_gemm_m60_m64.py` 并把 `result.json` 附上后再发；确保本人账号首发、时间戳可追溯。
-> 提交前替换 `<YOUR_HANDLE>` / `<REPO_URL>` 占位符。
+> 目标仓库：`vllm-project/vllm-ascend`（与 #27839 同仓）。
+> 首发证据已公开：`https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance`（commit `acb202ef9b30ff55d62c6d775fb123a9792cecb8`，UTC 2026-12-25T02:40:10Z，DCO 签署）。
+> 发送前按 `UPSTREAM_POSTING_CHECKLIST.md` 把附件上传即可。
 
 ---
 
@@ -35,7 +36,7 @@ symptoms reported in #27839 (NaN / QSA crashes on the default piecewise path).
 
 ### Minimal repro
 
-Script: `repro_unquantized_gemm_m60_m64.py` (attached / at `<REPO_URL>`).
+Script: `repro_unquantized_gemm_m60_m64.py` (attached / at `https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance/repro/`).
 
 ```
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
@@ -92,9 +93,9 @@ padding handling), so that valid rows of a padded prefill batch produce
 bit-identical results to an unpadded run. Until then, `FULL_DECODE_ONLY`
 avoids padded piecewise prefill entirely.
 
-I can provide the full probe logs, response JSONs and submit a PR for the
-kernel-level fix if the maintainers agree on the target layer (ops/linear.py vs
-CANN BLAS configuration).
+Full probe evidence, run metadata and response JSONs are archived at
+https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance. I can provide the raw logs and submit a PR for the kernel-level fix
+if the maintainers agree on the target layer (ops/linear.py vs CANN BLAS configuration).
 ```
 
 ---
@@ -104,4 +105,4 @@ CANN BLAS configuration).
 - [x] 云端 910B 已跑 `repro_unquantized_gemm_m60_m64.py`（`torch.ops.vllm.unquantized_gemm`），NPU/CPU 结果 JSON 已落在本目录（`result_npu.json` / `result_cpu.json`）。
 - [ ] 上传 `repro_unquantized_gemm_m60_m64.py`、两份 result JSON 与 `line_b_kernel_repro/evidence_pass8.txt` 作为附件。
 - [ ] 正文里的哈希/版本与 `analysis_out/*_run.meta` 一致。
-- [ ] 用本人 GitHub 账号发 issue，保留 URL 与时间戳作为首发证据。
+- [ ] 用本人 GitHub 账号发 issue，保留 URL 与时间戳；首发证据见 https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8。

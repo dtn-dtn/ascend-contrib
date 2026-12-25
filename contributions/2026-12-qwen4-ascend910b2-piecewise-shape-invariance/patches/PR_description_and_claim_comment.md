@@ -1,7 +1,8 @@
 # 线 A：配置层 fix 提交包（草稿）
 
 > 仓库：`vllm-project/vllm-ascend`；关联 issue：#27839（也相关 #26330、#27833）。
-> 本文件为本地草稿，未执行任何外部动作；提交前请把 `<YOUR_NAME> <YOUR_EMAIL>` 替换为本人 GitHub 账号绑定邮箱。
+> 首发证据已公开：`https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8`（commit `acb202ef9b30ff55d62c6d775fb123a9792cecb8`，UTC 2026-12-25T02:40:10Z，DCO 签署）。
+> commit 模板的署名已填为本人账号；`<PR_NUMBER>` 待开 PR 后填写。
 
 ---
 
@@ -24,6 +25,9 @@ MTP-3):
 - With an actual 64-token prompt, FULL_AND_PIECEWISE and eager are bit-identical
   at all exposed piece boundaries (>4M elements) and produce identical 16 tokens.
 
+Full evidence, minimal repro and the config-layer patch are archived at
+https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance (commit acb202ef9b30ff55d62c6d775fb123a9792cecb8, DCO signed).
+
 I will open a PR shortly and link it here; please let me know if you are already
 working on the same patch.
 ```
@@ -43,7 +47,7 @@ recipes already require FULL_DECODE_ONLY, so align the runtime default with
 them and provide an explicit opt-in for piecewise compilation.
 
 Fixes #27839
-Signed-off-by: <YOUR_NAME> <YOUR_EMAIL>
+Signed-off-by: dtn-dtn <1750063487@qq.com>
 ```
 
 提交时：`git commit -s`（自动生成 `Signed-off-by`），并开启 GPG/SSH commit signing 以获得 `Verified` 标记。
@@ -82,6 +86,9 @@ opt-in is set. Users who want piecewise compilation can set
 
 This is a config-layer workaround for correctness; the underlying Ascend GEMM /
 MoE shape-invariance issue is tracked separately.
+
+Full evidence archive (timestamped before opening this PR):
+https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance
 
 ### Does this PR introduce any user-facing change?
 
@@ -124,6 +131,6 @@ piecewise mode via `additional_config.enable_qwen4_piecewise_cudagraph=true`.
 - [ ] 放入 `A_test_qwen4_default_cudagraph.py` 与 `A_release_note_fragment.yaml`；
 - [ ] 本地跑 `pytest -q tests/ut/test_platform_qwen4_cudagraph.py`；
 - [ ] 云端 910B 跑一次 g12 gate 20/20 冒烟（可选 perf 复核，不与根因复现同时占 NPU）；
-- [ ] 确认 `Signed-off-by` 与 GitHub 账号邮箱一致，`git status` 干净；
+- [x] 确认 `Signed-off-by` 与 GitHub 账号邮箱一致，`git status` 干净；
 - [ ] 再查一次 #27839 是否已有新 linked PR；
 - [ ] push 到本人公开 fork（固定时间戳）→ 开 PR → `Fixes #27839`。

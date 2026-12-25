@@ -17,7 +17,12 @@ evidence_level: [测, 论]
 fingerprint:
   model_config_sha256: 66577c3411117b1206319297650753079c64467fe06328f07b8f9051635aefec
   framework_commit: f76408ca5744871adfe43a15a31a458d973b45fd
+first_release:
+  repo: https://github.com/dtn-dtn/ascend-contrib
+  commit: acb202ef9b30ff55d62c6d775fb123a9792cecb8
+  utc: 2026-12-25T02:40:10Z
+  evidence_path: https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance
 artifacts: []
 external_archive: >
-  First-release snapshot: experiments/2026-12-25_qwen4_piecewise_deep_probe/submission/
-  (kept as a separate git repository to preserve the original commit timestamp).
+  First-release commit acb202ef9b30ff55d62c6d775fb123a9792cecb8 in https://github.com/dtn-dtn/ascend-contrib (local flat snapshot kept at
+  experiments/2026-12-25_qwen4_piecewise_deep_probe/submission/).
