@@ -12,8 +12,9 @@
 ```markdown
 ### What this PR does / why we need it?
 
-Fixes the root cause investigated under #27839 (and the isolated kernel issue
-reported separately): on Ascend 910B, `torch.nn.functional.linear` /
+Fixes the framework-side manifestation of the Ascend GEMM shape non-invariance
+investigated under #27839 (and the isolated kernel issue reported separately):
+on Ascend 910B, `torch.nn.functional.linear` /
 `torch.ops.vllm.unquantized_gemm` selects a K-tiling / reduction branch that
 depends on the concrete M shape. `FULL_AND_PIECEWISE` prefill pads M to a
 capture size (e.g. 60 -> 64), so the same 60-token prefix produces different
@@ -56,6 +57,21 @@ max_num_seqs=32, MTP-3, temperature=0):
    gated behind an explicit opt-in while the config-layer default remains in
    place.
 
+### Relation to other issues / PRs
+
+- #27839: reports the user-visible Qwen4Exp Ascend default-path failures. This
+  PR addresses the measured BF16 GEMM shape non-invariance behind the token
+  divergence; it does not claim to isolate the exact NaN / address-error path.
+- Separate root-cause issue (posted before this PR): minimal M=60->64 repro,
+  52-case operator scan and full-model evidence.
+- #28388: config-layer default (`FULL_DECODE_ONLY`) for a narrower A2 BF16 TP2
+  QSA + LoRA/MTP scope; orthogonal to this operator fix and preserves the
+  historical numerical baseline.
+- #26956: batch-invariance family (`VLLM_BATCH_INVARIANT=1` opt-in), does not
+  cover this default-path Ascend `unquantized_gemm` M-padding divergence.
+- MoE grouped GEMM amplification is observed at full-model level but not
+  isolated at kernel level; CANN BLAS-side invariance is the longer-term fix.
+
 ### Does this PR introduce _any_ user-facing change?
 
 Yes — numerical outputs on Ascend BF16/FP16 unquantized prefill GEMM may shift
@@ -71,23 +87,26 @@ No CLI flag or config schema change.
   matched-stack runners).
 - 52-case operator parameter scan: 0 non-invariant, 52/52 eager-identical.
 - 20-prompt e2e gate: patched eager == patched piecewise (20/20).
-- Full evidence archive: https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance
+- Full evidence archive (first-release snapshot, DCO signed):
+  https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance
+  (current layout: `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance`)
 
 ### Checklist
 
-- [x] Root-cause isolation to CANN GEMM M-tiling (CPU control, 3 entry points, 52-case scan)
+- [x] Isolation to the Ascend BF16 GEMM M-dependent reduction path (CPU control, 3 entry points, 52-case scan; CANN internal tiling unconfirmed)
 - [x] NPU unit tests covering M=60->64 and boundary shapes
-- [x] End-to-end correctness gate (eager == piecewise)
+- [x] End-to-end correctness gate (patched eager == patched piecewise)
 - [x] Trade-offs disclosed (numerical baseline shift, prefill GEMM cost)
-- [ ] Full matched-stack CI conftest and ABBA performance on NPU CI
-```
+- [ ] Full matched-stack CI conftest and end-to-end ABBA performance on NPU CI (no throughput claim until measured)
 
 ## 提交前检查
 
-- [ ] 先用本人账号发线 B 根因 issue（见 `../repro/issue_body.md`）
+- [ ] 先用本人账号发线 B 根因 issue（见 `../repro/issue_body.md`），记录 issue 号并回填 PR 正文
 - [ ] 从 `vllm-project/vllm-ascend` 最新 `main` 建 fork 分支，应用本目录
       `0001-ascend-shape-invariant-unquantized-gemm.patch`，拷贝
       `test_linear_shape_invariance.py` 到 `tests/ut/`
 - [ ] 在匹配版本的 CI 环境跑完整 `pytest`（含 conftest）
+- [ ] 若端到端 ABBA 结果已产出，把吞吐/TPOT/TTFT 与噪声带判定回填到
+      "Known trade-offs" 第 2 条（未测时保持不宣称收益）
 - [ ] `git commit -s`（DCO 签署，不要手写 `Signed-off-by`）
 - [ ] 开 PR 并关联线 B 根因 issue 与 #27839

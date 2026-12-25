@@ -13,7 +13,8 @@
 
 Hardware: Ascend 910B2 (A2), 1 card
 vllm: 62d4bc3c7e33b1b6c906e233e6af2d3506c482ca
-vllm-ascend: f76408ca5744871adfe43a15a31a458d973b45fd
+vllm-ascend: f76408ca5744871adfe43a15a31a458d973b45fd (repro / full-model gate)
+             + 5459753164da28381050e257047609559cbe046f (latest main, patch apply + UT)
 torch_npu: 2.10.0.post7 / CANN 9.3.0.P257
 Model: Qwen4-35B-A3B-w4a8 (40 layers: 30 GDN + 10 QSA, hidden_size=2048, hc_count=4)
 Serve: --max-model-len 8192 --max-num-seqs 32 --gpu-memory-utilization 0.85
@@ -74,15 +75,18 @@ confirming this is Ascend-kernel-specific.
 | Propagation | MoE `mlp_out` 4860/122880 -> L01 `attn_out` 45% -> L02 70% -> L39 98.4% (max abs diff 14.375) |
 
 Conclusion: graph capture / npugraph_ex / ACL graph replay and PLE/QSA splitting
-boundaries are **not** the cause; the sole trigger is the GEMM/MoE numerical
-dependence on the token dimension M (shape non-invariance).
+boundaries are **not** the cause; the observed divergence is driven by the
+M-dependent numerical path of the Ascend BF16 GEMM (shape non-invariance).
+MoE grouped-GEMM amplification is observed at full-model level but has not been
+isolated at kernel level.
 
 ### Parameter scan (52 cases, 0 errors)
 
 A 52-case sweep on the same 910B2 device (`cases.jsonl` / `REPORT.md` attached)
-shows this is **not a sporadic 1-ulp noise but a structured CANN GEMM tiling
-branch difference**, and that `unquantized_gemm` is only the entry point where we
-first observed it:
+shows this is **not sporadic 1-ulp noise but a structured M-dependent numerical
+behaviour of the Ascend BF16 GEMM path**; the internal CANN kernel/tiling
+mechanism remains to be confirmed by the CANN side. `unquantized_gemm` is only
+the entry point where we first observed it:
 
 | Axis | Measured boundary |
 |---|---|
@@ -95,9 +99,11 @@ first observed it:
 | CPU fp32 reference | `small_vs_cpu_ref` and `padded_vs_cpu_ref` both max 0.60611 / mean 0.07178 -> reduction/tiling order difference, neither branch is simply "more accurate" |
 | Chunking workaround | splitting M=60 into 32+28 matches direct M=60 bit-for-bit (`chunk_vs_small=0`) but still differs from the M=64 prefix by 28 elements -> chunking does not fix it |
 
-Conclusion: the root cause is in the **CANN BF16 GEMM kernel** (K-tiling /
-reduction order), not the Python wrapper in `vllm_ascend/ops/linear.py`; switching
-GEMM entry points or chunking M cannot eliminate the divergence.
+Conclusion: the evidence points to an **Ascend BF16 GEMM shape-dependent
+computation path** (likely K-tiling / reduction order, pending CANN-side
+confirmation), not the Python wrapper in `vllm_ascend/ops/linear.py` — all three
+entry points give identical statistics. Switching GEMM entry points or splitting
+only one side of the comparison does not eliminate the divergence.
 
 ### Related issues / PRs
 
@@ -129,9 +135,10 @@ CANN selects a single reduction order for all prefill shapes.
   eager baseline (`daf0f1e2...`, same CPU fp32 reference error), and isolated
   prefill GEMM cost rises ~3.0x at M=60 / ~4.7x at M=128 (M<=8 decode bypasses
   unchanged). End-to-end ABBA performance is not yet measured.
-- Patch, unit tests (18/18 NPU passed) and full evidence:
-  `patches/0001-ascend-shape-invariant-unquantized-gemm.patch`,
-  `patches/test_linear_shape_invariance.py`, `evidence/fix_proto/REPORT.md`.
+- Patch, unit tests (18/18 NPU passed) and full evidence are in the public
+  archive below: `patches/0001-ascend-shape-invariant-unquantized-gemm.patch`,
+  `patches/test_linear_shape_invariance.py`, `evidence/fix_proto/REPORT.md`,
+  `evidence/fix_proto/chunk32_summary.json`, `evidence/fix_proto/gate_comparison.json`.
 
 ### Suggested direction
 
@@ -143,10 +150,13 @@ GEMM reduction order independent of M would avoid both the prefill chunking
 overhead and the numerical baseline shift. MoE grouped GEMM was not isolated at
 kernel level and should be checked by the maintainer/CANN side.
 
-Full probe evidence, run metadata and response JSONs are archived at
-https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance. I can provide the raw logs and collaborate on either the framework-side
-patch above or a CANN BLAS-side report, depending on the target layer the
-maintainers prefer.
+Full probe evidence, run metadata, response JSONs, kernel scan and positive-fix
+records are archived at the first-release snapshot (DCO signed):
+https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance
+(current layout: `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance`).
+I can provide the raw logs and collaborate on either the framework-side patch
+above or a CANN BLAS-side report, depending on the target layer the maintainers
+prefer.
 ```
 
 ---
@@ -154,8 +164,12 @@ maintainers prefer.
 ## 状态与发送前检查
 
 - [x] 云端 910B 已跑 `repro_unquantized_gemm_m60_m64.py`（`torch.ops.vllm.unquantized_gemm`），NPU/CPU 结果 JSON 已落在本目录（`result_npu.json` / `result_cpu.json`）。
-- [ ] 上传本目录 `repro_unquantized_gemm_m60_m64.py`、`result_npu.json`、`result_cpu.json`、
-  `../evidence/evidence_pass8.txt`，以及 `../evidence/kernel_scan/REPORT.md` 与
-  `../evidence/kernel_scan/cases.jsonl` 作为附件。
+- [x] 公开前已收紧因果表述：不宣称 CANN 内部 tiling 已确认、不宣称 MoE grouped GEMM 已内核级隔离、不把有限 BF16 漂移等同于 #27839 的 NaN/地址错误唯一根因。
+- [ ] 上传以下附件（路径相对首发快照贡献目录）：
+  - `repro/repro_unquantized_gemm_m60_m64.py`、`repro/result_npu.json`、`repro/result_cpu.json`
+  - `evidence/evidence_pass8.txt`
+  - `evidence/kernel_scan/REPORT.md`、`evidence/kernel_scan/cases.jsonl`、`evidence/kernel_scan/summary.json`
+  - `evidence/fix_proto/REPORT.md`、`evidence/fix_proto/chunk32_summary.json`、`evidence/fix_proto/gate_comparison.json`
 - [ ] 正文里的哈希/版本与 `../evidence/run_meta/*.meta` 一致。
-- [ ] 用本人 GitHub 账号发 issue，保留 URL 与时间戳；首发证据见 https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8。
+- [ ] 用本人 GitHub 账号发 issue，保留 URL 与时间戳；把 issue 号回填到 `UPSTREAM_POSTING_CHECKLIST.md` 与 `meta.yaml` 的 `upstream.issues`。
+- [ ] 首发证据见 https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8。

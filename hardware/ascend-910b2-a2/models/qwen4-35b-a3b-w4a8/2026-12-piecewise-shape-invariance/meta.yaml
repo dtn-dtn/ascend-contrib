@@ -12,11 +12,13 @@ upstream:
   repo: vllm-project/vllm-ascend
   issues: ["#27839"]
   prs: []
+  related: ["#26956", "#28388", "#24842", "#24783"]
 environment_refs: [ascend-910b2-a2]
 evidence_level: [测, 论]
 fingerprint:
   model_config_sha256: 66577c3411117b1206319297650753079c64467fe06328f07b8f9051635aefec
   framework_commit: f76408ca5744871adfe43a15a31a458d973b45fd
+  verified_main_commit: 5459753164da28381050e257047609559cbe046f
 first_release:
   repo: https://github.com/dtn-dtn/ascend-contrib
   commit: acb202ef9b30ff55d62c6d775fb123a9792cecb8

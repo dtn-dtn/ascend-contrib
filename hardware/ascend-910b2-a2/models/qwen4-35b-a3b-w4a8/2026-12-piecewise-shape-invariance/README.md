@@ -12,7 +12,7 @@ apply cleanly to latest upstream `main` `54597531`):
   `patches/0001-qwen4-default-full-decode-only.patch`: default `FULL_DECODE_ONLY`
   for Qwen4Exp with `additional_config.enable_qwen4_piecewise_cudagraph=true`
   opt-in; 7/7 unit tests passed; e2e gate `daf0f1e2...` (20/20).
-- **Line B (operator-level root-cause fix, keeps graphs enabled)** —
+- **Line B (framework-side shape-invariance fix, keeps graphs enabled)** —
   `patches/0001-ascend-shape-invariant-unquantized-gemm.patch`: fixed 32-row
   chunks with tail zero-pad in `unquantized_gemm`, M<=8 decode bypass; 18/18
   NPU unit tests passed; 52/52 operator cases shape-invariant and eager-identical;
@@ -24,3 +24,10 @@ apply cleanly to latest upstream `main` `54597531`):
 Suggested upstream order: post Line B issue first (timestamped root-cause record),
 then open Line B fix PR and Line A config PR separately. See
 `UPSTREAM_POSTING_CHECKLIST.md` and `patches/PR_description_line_b_fix.md`.
+
+Scope boundary: the observed divergence is attributed to the Ascend BF16 GEMM
+M-dependent numerical path; internal CANN kernel/tiling details and MoE grouped
+GEMM isolation remain unconfirmed. Neither line claims to isolate the exact
+NaN / QSA crash path from #27839, and Line B makes no throughput claim until
+end-to-end ABBA is measured. Upstream overlap (#28388) and the collaboration
+decision are tracked in `UPSTREAM_POSTING_CHECKLIST.md`.

@@ -18,15 +18,19 @@
 
 - 目标：New issue @ `vllm-project/vllm-ascend`
 - 标题与正文：`.../repro/issue_body.md` 代码块内
-- 附件：
+- 附件（与 `.../repro/issue_body.md` 清单一致）：
   - `.../repro/repro_unquantized_gemm_m60_m64.py`
   - `.../repro/result_npu.json`, `.../repro/result_cpu.json`
   - `.../evidence/evidence_pass8.txt`
-  - `.../evidence/kernel_scan/REPORT.md`, `.../evidence/kernel_scan/cases.jsonl`
-  - `.../evidence/fix_proto/REPORT.md`（已验证正面 fix 摘要）
+  - `.../evidence/kernel_scan/REPORT.md`, `.../evidence/kernel_scan/cases.jsonl`,
+    `.../evidence/kernel_scan/summary.json`
+  - `.../evidence/fix_proto/REPORT.md`, `.../evidence/fix_proto/chunk32_summary.json`,
+    `.../evidence/fix_proto/gate_comparison.json`（已验证正面 fix 摘要）
+- 公开前口径：不宣称 CANN 内部 tiling 已确认、不宣称 MoE grouped GEMM 已内核级
+  隔离、不把有限 BF16 漂移等同于 #27839 的 NaN/地址错误唯一根因。
 - 发布后把 issue 号回填到本文件和 `meta.yaml` 的 `upstream.issues`
 
-## Step 2b — 线 B 算子层正面 fix PR（根治 eager/piecewise 不一致）
+## Step 2b — 线 B 算子层正面 fix PR（框架侧消除 eager/piecewise 不一致）
 
 - 补丁：`.../patches/0001-ascend-shape-invariant-unquantized-gemm.patch`
 - 单测：`.../patches/test_linear_shape_invariance.py`（18/18 NPU 通过）
@@ -35,6 +39,8 @@
   且与 eager 逐位一致；端到端 patched eager == patched `FULL_AND_PIECEWISE`
   （`c5369cd9...`，20/20 零分叉）。已如实披露 4 prompt 数值基线变化与
   prefill GEMM 3.0x~4.7x 开销，未宣称吞吐收益。
+- 发布前检查：确认 Step 2 的 issue 号已写入 PR 正文；端到端 ABBA 若已出结果，
+  按噪声带判定回填到文案 "Known trade-offs" 第 2 条，未测则保持不宣称收益。
 - 建议与线 A 分两个 PR 提交，本 PR 关联 Step 2 的 issue 与 #27839。
 
 ## Step 3 — 线 A 配置层 PR（止血，保持历史输出）
@@ -48,8 +54,16 @@
   7/7 通过（云端 910B2 用 `--noconftest` 绕过旧 vllm 版本的 conftest，
   匹配版本 CI 应跑完整 conftest）
 - `git commit -s`（署名 `dtn-dtn <1750063487@qq.com>`）
+- 开 PR 前按 #28388 状态做决策（与 `.../patches/PR_description_and_claim_comment.md`
+  第 4 节一致）：
+  - #28388 已合入或维护者采纳 → 不重复开 PR，把本方 910B2 NPU gate 证据补到
+    #27839 / #28388；
+  - #28388 仍 draft 且未覆盖更宽场景 → 差异化开本 PR，正文保留
+    "Relation to #28388" 小节；
+  - 维护者邀请协作 → 转协作，保留首发快照时间戳作为归属证据。
 - 开 PR，正文见 `.../patches/PR_description_and_claim_comment.md` 第 3 节，写 `Fixes #27839`
-- 关联 Step 2 的根因 issue
+- 关联 Step 2 的根因 issue；发布后回填 `meta.yaml` 的 `upstream.prs` 并把状态
+  从 `drafted` 更新为对应状态（重新生成 `SHA256SUMS.txt`）
 
 ## 后续（CANN BLAS 侧长期修复）
 
