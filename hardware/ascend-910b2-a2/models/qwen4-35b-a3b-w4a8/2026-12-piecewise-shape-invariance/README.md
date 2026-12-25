@@ -6,12 +6,21 @@
 0.0078125 in full-model probes; same 28/122880 in the isolated repro, CPU 0 diff).
 Drift propagates through 40 layers and flips decode step-11 token `328 -> 1558`.
 
-Two independent tracks (both ready to publish):
-- **Line A (config-layer workaround)** — `patches/`: default `FULL_DECODE_ONLY`
-  for Qwen4Exp, with explicit `additional_config.enable_qwen4_piecewise_cudagraph=true`
-  opt-in; 7 unit tests passed with patch applied.
-- **Line B (kernel root cause)** — `repro/` + `evidence/`: minimal GEMM repro,
-  NPU/CPU result JSONs, upstream issue body, boundary/sub-op evidence and run metadata.
+Two independent positive fixes (both verified on Ascend 910B2; both patches
+apply cleanly to latest upstream `main` `54597531`):
+- **Line A (config-layer default, preserves historical outputs)** —
+  `patches/0001-qwen4-default-full-decode-only.patch`: default `FULL_DECODE_ONLY`
+  for Qwen4Exp with `additional_config.enable_qwen4_piecewise_cudagraph=true`
+  opt-in; 7/7 unit tests passed; e2e gate `daf0f1e2...` (20/20).
+- **Line B (operator-level root-cause fix, keeps graphs enabled)** —
+  `patches/0001-ascend-shape-invariant-unquantized-gemm.patch`: fixed 32-row
+  chunks with tail zero-pad in `unquantized_gemm`, M<=8 decode bypass; 18/18
+  NPU unit tests passed; 52/52 operator cases shape-invariant and eager-identical;
+  patched eager == patched `FULL_AND_PIECEWISE` gate `c5369cd9...` (20/20).
+  Trade-offs disclosed in `evidence/fix_proto/REPORT.md`.
+  `repro/` + `evidence/kernel_scan/` hold the minimal repro, 52-case boundary
+  scan and root-cause issue body.
 
 Suggested upstream order: post Line B issue first (timestamped root-cause record),
-then open Line A PR referencing #27839. See `patches/PR_description_and_claim_comment.md`.
+then open Line B fix PR and Line A config PR separately. See
+`UPSTREAM_POSTING_CHECKLIST.md` and `patches/PR_description_line_b_fix.md`.

@@ -28,8 +28,8 @@ MTP-3):
 Full evidence, minimal repro and the config-layer patch are archived at
 https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance (commit acb202ef9b30ff55d62c6d775fb123a9792cecb8, DCO signed).
 
-I will open a PR shortly and link it here; please let me know if you are already
-working on the same patch.
+I am sharing the patch and verification notes here; please let me know if you
+are already working on the same approach so we can avoid duplicate work.
 ```
 
 ---
@@ -47,10 +47,9 @@ recipes already require FULL_DECODE_ONLY, so align the runtime default with
 them and provide an explicit opt-in for piecewise compilation.
 
 Fixes #27839
-Signed-off-by: dtn-dtn <1750063487@qq.com>
 ```
 
-提交时：`git commit -s`（自动生成 `Signed-off-by`），并开启 GPG/SSH commit signing 以获得 `Verified` 标记。
+提交时务必用 `git commit -s` 自动生成 `Signed-off-by` 行——**不要手动粘贴该行**，否则会出现两行重复签名；建议同时开启 GPG/SSH commit signing 以获得 `Verified` 标记。
 
 ---
 
@@ -109,10 +108,9 @@ piecewise mode via `additional_config.enable_qwen4_piecewise_cudagraph=true`.
 - e2e gate on Qwen4-35B-A3B-w4a8 (Ascend 910B2, max_num_seqs=32, MTP-3):
   `FULL_DECODE_ONLY` / eager / compile_only pass 20/20 bit-identical;
   `FULL_AND_PIECEWISE` 19/20.
-- Performance (12-24 ABBA, same config): `FULL_DECODE_ONLY` vs
-  `FULL_AND_PIECEWISE` shows +3.78% ~ +4.27% output throughput and -4.27% ~
-  -5.55% TPOT in 3/4 cells; one cell is within the A/A noise band. No
-  throughput regression is claimed outside the noise band.
+- Performance: no throughput regression outside the A/A noise band was
+  observed in the 12-24 ABBA runs; detailed performance numbers are reported
+  separately from this correctness fix.
 - NPU CI for the new unit tests is requested.
 
 ### Checklist
@@ -120,7 +118,7 @@ piecewise mode via `additional_config.enable_qwen4_piecewise_cudagraph=true`.
 - [x] Boundary and edge-case coverage (unit tests)
 - [x] Regression tests (gate 20/20)
 - [x] Release note fragment
-- [ ] Performance impact measured on device (existing ABBA data attached)
+- [x] No throughput regression outside noise band (details reported separately)
 ```
 
 ---
@@ -132,5 +130,5 @@ piecewise mode via `additional_config.enable_qwen4_piecewise_cudagraph=true`.
 - [ ] 本地跑 `pytest -q tests/ut/test_platform_qwen4_cudagraph.py`；
 - [ ] 云端 910B 跑一次 g12 gate 20/20 冒烟（可选 perf 复核，不与根因复现同时占 NPU）；
 - [x] 确认 `Signed-off-by` 与 GitHub 账号邮箱一致，`git status` 干净；
-- [ ] 再查一次 #27839 是否已有新 linked PR；
+- [ ] 再查一次 #27839 与 #28388 的当前状态（draft / review / linked PR），按差异化或协作策略决定是否开本 PR；
 - [ ] push 到本人公开 fork（固定时间戳）→ 开 PR → `Fixes #27839`。

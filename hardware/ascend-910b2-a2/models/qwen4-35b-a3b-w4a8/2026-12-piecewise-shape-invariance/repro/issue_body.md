@@ -31,8 +31,10 @@ from 60 to 64 changes the output of the first 60 rows.
 
 This produces a silent numerical drift that propagates through the 40 layers and
 flips sampled tokens in the decoding phase (g12 prompt: step-11 token 328 ->
-1558; correctness gate 19/20 instead of 20/20). It also underlies the user-visible
-symptoms reported in #27839 (NaN / QSA crashes on the default piecewise path).
+1558; correctness gate 19/20 instead of 20/20). This silent drift is consistent
+with the user-visible symptoms reported in #27839 (NaN / MTP-QSA crashes on the
+default piecewise path) and is a plausible contributor, but we have not isolated
+the exact NaN path from this padding alone.
 
 ### Minimal repro
 
@@ -110,18 +112,41 @@ GEMM entry points or chunking M cannot eliminate the divergence.
   A2 BF16 TP2 QSA with LoRA/MTP; it explicitly defers the underlying kernel
   issue, which the scan above addresses.
 
+### Verified positive fix (framework side)
+
+Changing entry points or splitting only one side of the comparison does not
+help, but **splitting BOTH M sides into fixed 32-row chunks with the tail
+zero-padded to 32** does: every sub-GEMM executes exact shape `(32, K, N)`, so
+CANN selects a single reduction order for all prefill shapes.
+
+- Operator scan (52 cases): **0/52 non-invariant, 52/52 bit-identical to direct
+  eager GEMM** (vs 28/52 non-invariant before).
+- End-to-end 20-prompt gate on Ascend 910B2 with the patch applied: patched
+  `FULL_AND_PIECEWISE` and patched `enforce-eager` produce the identical
+  `aggregate_sha256=c5369cd9b273991da7a78ea6997c769c6a30b848911adef39201d745a53e9b22`
+  (20/20 bit-identical; the g12 divergence disappears).
+- Disclosed trade-offs: 4/20 prompts shift relative to the historical unpatched
+  eager baseline (`daf0f1e2...`, same CPU fp32 reference error), and isolated
+  prefill GEMM cost rises ~3.0x at M=60 / ~4.7x at M=128 (M<=8 decode bypasses
+  unchanged). End-to-end ABBA performance is not yet measured.
+- Patch, unit tests (18/18 NPU passed) and full evidence:
+  `patches/0001-ascend-shape-invariant-unquantized-gemm.patch`,
+  `patches/test_linear_shape_invariance.py`, `evidence/fix_proto/REPORT.md`.
+
 ### Suggested direction
 
-Make the CANN BF16 GEMM / MoE grouped GEMM numerically invariant to M and K
-(fixed tiling and accumulation order for rows < M, or shape-independent
-padding handling), so that valid rows of a padded prefill batch produce
-bit-identical results to an unpadded run. Changing `vllm_ascend/ops/linear.py`
-entry points or chunking M does not help. Until then, `FULL_DECODE_ONLY`
-avoids padded piecewise prefill entirely.
+Short term, the fixed-32-row chunking in `vllm_ascend/ops/linear.py` restores
+eager/piecewise consistency without disabling graphs; the separate config-layer
+fix (`FULL_DECODE_ONLY` default) remains the zero-cost option that preserves the
+historical numerical baseline. Longer term, a CANN BLAS-side fix making BF16
+GEMM reduction order independent of M would avoid both the prefill chunking
+overhead and the numerical baseline shift. MoE grouped GEMM was not isolated at
+kernel level and should be checked by the maintainer/CANN side.
 
 Full probe evidence, run metadata and response JSONs are archived at
-https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance. I can provide the raw logs and submit a PR for the kernel-level fix
-if the maintainers agree on the target layer (ops/linear.py vs CANN BLAS configuration).
+https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance. I can provide the raw logs and collaborate on either the framework-side
+patch above or a CANN BLAS-side report, depending on the target layer the
+maintainers prefer.
 ```
 
 ---

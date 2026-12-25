@@ -23,24 +23,39 @@
   - `.../repro/result_npu.json`, `.../repro/result_cpu.json`
   - `.../evidence/evidence_pass8.txt`
   - `.../evidence/kernel_scan/REPORT.md`, `.../evidence/kernel_scan/cases.jsonl`
+  - `.../evidence/fix_proto/REPORT.md`（已验证正面 fix 摘要）
 - 发布后把 issue 号回填到本文件和 `meta.yaml` 的 `upstream.issues`
 
-## Step 3 — 线 A 配置层 PR（止血）
+## Step 2b — 线 B 算子层正面 fix PR（根治 eager/piecewise 不一致）
+
+- 补丁：`.../patches/0001-ascend-shape-invariant-unquantized-gemm.patch`
+- 单测：`.../patches/test_linear_shape_invariance.py`（18/18 NPU 通过）
+- 文案：`.../patches/PR_description_line_b_fix.md`
+- 状态 [测]：最新 `main`（`54597531`）`git apply --check` 干净；52/52 算子形状不变
+  且与 eager 逐位一致；端到端 patched eager == patched `FULL_AND_PIECEWISE`
+  （`c5369cd9...`，20/20 零分叉）。已如实披露 4 prompt 数值基线变化与
+  prefill GEMM 3.0x~4.7x 开销，未宣称吞吐收益。
+- 建议与线 A 分两个 PR 提交，本 PR 关联 Step 2 的 issue 与 #27839。
+
+## Step 3 — 线 A 配置层 PR（止血，保持历史输出）
 
 - Fork `vllm-project/vllm-ascend` → `dtn-dtn/vllm-ascend`
 - 应用补丁：`git apply .../patches/0001-qwen4-default-full-decode-only.patch`，
   拷贝 `test_platform_qwen4_cudagraph.py` 到 `tests/ut/`、
   `release_note_fragment.yaml` 到 `release_notes/fragments/<PR_NUMBER>.yaml`
-- 本地执行 `pytest -q tests/ut/test_platform_qwen4_cudagraph.py`（已实测 7/7）
+- 本地执行 `pytest -q tests/ut/test_platform_qwen4_cudagraph.py`：
+  在最新上游 `main`（`54597531`）完整克隆上 `git apply --check` 干净、
+  7/7 通过（云端 910B2 用 `--noconftest` 绕过旧 vllm 版本的 conftest，
+  匹配版本 CI 应跑完整 conftest）
 - `git commit -s`（署名 `dtn-dtn <1750063487@qq.com>`）
 - 开 PR，正文见 `.../patches/PR_description_and_claim_comment.md` 第 3 节，写 `Fixes #27839`
 - 关联 Step 2 的根因 issue
 
-## 后续（线 B 内核层 fix）
+## 后续（CANN BLAS 侧长期修复）
 
-52 组算子参数扫描已完成，报告与原始数据见
-`.../evidence/kernel_scan/REPORT.md`（28/52 组触发；触发边界、CPU 参考误差、
-分块规避结果均已归档）。视上游反馈决定是否起草 CANN BLAS 侧内核层 PR。
+框架侧正面 fix 已由 Step 2b 完成并实测闭环；若上游希望消除 prefill 分块开销
+与数值基线变化，仍需 CANN BLAS 侧让 BF16 GEMM 归约顺序不依赖 M。
+MoE grouped GEMM 尚未做内核级独立隔离，建议由维护者/CANN 侧继续核查。
 
 ## 相关/重叠的上游 PR（非本人提交，注意区分）
 
@@ -48,4 +63,5 @@
   - 作者 `vogtsw`，open draft，创建 `2026-12-25T02:51:57Z`（10:51:57 CST，晚于本仓首发提交 `acb202e` 的 `02:40:10Z` 约 12 分钟）；`Refs #27839`（非 `Fixes`）。
   - 范围更窄：仅 A2 profile 下 BF16、非量化、TP2、Qwen4 QSA 且 LoRA/MTP 启用时把 O2 默认设为 decode-only graphs；改 `hardware_profile.py`、`platform.py`、UT、`release_notes/fragments/28388.yaml`。
   - 验证缺口：仅 CPU harness 6 子用例；matched-stack pytest 与 A2 TP2 NPU 复测均 Pending，无吞吐数据。
+  - 后续动态（12:35 CST 复核）：作者于 `12:09:13 CST` 推第 3 个 commit `3bdfb54`（修 `model_config` 缺失导致的 SP-threshold 测试报错并补 `hf_text_config` 覆盖）；此前 `ci-basic` 曾 failure；作者明确继续保持 draft，等待 A2 BF16 TP2 上 LoRA 与 MTP 分开验证，并请求维护者加 `ready-precise` 标签以跑 NPU 套件。
   - 策略：Step 1 认领评论固定本方首发时间戳与实测证据；Step 2 线 B 根因 issue 无重叠且正好补足其「investigating the underlying kernel issue」缺口；Step 3 线 A PR 先观察 #28388 review 走向，再决定差异化开 PR（更宽架构默认 + opt-in + NPU 实测）还是协作合并，避免 duplicate。

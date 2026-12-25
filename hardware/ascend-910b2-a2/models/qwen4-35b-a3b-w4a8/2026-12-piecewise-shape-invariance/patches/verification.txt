@@ -15,3 +15,16 @@ Command to reproduce:
     git apply <this-repo>/hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/0001-qwen4-default-full-decode-only.patch
     cp <this-repo>/hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/test_platform_qwen4_cudagraph.py tests/ut/
     pytest -q tests/ut/test_platform_qwen4_cudagraph.py
+
+Latest upstream main verification [measured]
+===========================================
+Target: vllm-ascend @ 5459753164da28381050e257047609559cbe046f (main)
+        Ascend 910B2, CANN 9.3.0.P257; host vllm 62d4bc3c (older than main conftest)
+
+Line A: git apply --check clean; pytest -q --noconftest -p no:cacheprovider
+        tests/ut/test_platform_qwen4_cudagraph.py : 7 passed
+Line B: git apply --check clean; pytest -q --noconftest -p no:cacheprovider
+        tests/ut/test_linear_shape_invariance.py : 18 passed
+Note: --noconftest bypasses the host conftest's worker patches, which require a
+newer vllm than the one installed on this cloud image; full CI conftest is
+expected on matched-stack runners.

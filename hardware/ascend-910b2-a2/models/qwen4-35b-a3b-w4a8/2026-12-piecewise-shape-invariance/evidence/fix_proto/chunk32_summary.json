@@ -1,0 +1,62 @@
+{
+  "device": "npu:0",
+  "gemm": "torch.ops.vllm.unquantized_gemm",
+  "torch": "2.10.0+cpu",
+  "n_cases": 52,
+  "non_invariant": {
+    "16": 0,
+    "32": 0
+  },
+  "vs_eager": {
+    "16": 0,
+    "32": 0
+  },
+  "elapsed_s": 2.63,
+  "timing": [
+    {
+      "m": 1,
+      "baseline_ms": 0.0606,
+      "fix32_ms": 0.2498
+    },
+    {
+      "m": 8,
+      "baseline_ms": 0.0566,
+      "fix32_ms": 0.2486
+    },
+    {
+      "m": 16,
+      "baseline_ms": 0.1611,
+      "fix32_ms": 0.2471
+    },
+    {
+      "m": 32,
+      "baseline_ms": 0.1599,
+      "fix32_ms": 0.1614
+    },
+    {
+      "m": 60,
+      "baseline_ms": 0.159,
+      "fix32_ms": 0.4759
+    },
+    {
+      "m": 64,
+      "baseline_ms": 0.1601,
+      "fix32_ms": 0.396
+    },
+    {
+      "m": 96,
+      "baseline_ms": 0.1592,
+      "fix32_ms": 0.5712
+    },
+    {
+      "m": 128,
+      "baseline_ms": 0.1605,
+      "fix32_ms": 0.7471
+    },
+    {
+      "m": 256,
+      "baseline_ms": 0.1559,
+      "fix32_ms": 1.4359
+    }
+  ]
+}

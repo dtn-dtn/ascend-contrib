@@ -1,0 +1,289 @@
+{
+  "orig_eager": {
+    "aggregate_sha256": "daf0f1e2864b2a689d480b63de1a9c95e3d9cd96484cdeb0c460fba00dc1f9ad",
+    "n_items": 20,
+    "n_diff_vs_orig_eager": 0,
+    "diff_ids": [],
+    "diffs": []
+  },
+  "orig_graph_full": {
+    "aggregate_sha256": "c605497c5ec16c3d7e68b862b98ee67b1531e33aaaa1e3c472a1c188c4ef98af",
+    "n_items": 20,
+    "n_diff_vs_orig_eager": 1,
+    "diff_ids": [
+      "g12"
+    ],
+    "diffs": [
+      {
+        "id": "g12",
+        "ndiff": 117
+      }
+    ]
+  },
+  "fixed256_piecewise": {
+    "aggregate_sha256": "1bf8b2f9dd83485291e737547a55e886cc6c295b61129d72b021d303bcc260da",
+    "n_items": 20,
+    "n_diff_vs_orig_eager": 20,
+    "diff_ids": [
+      "g01",
+      "g02",
+      "g03",
+      "g04",
+      "g05",
+      "g06",
+      "g07",
+      "g08",
+      "g09",
+      "g10",
+      "g11",
+      "g12",
+      "g13",
+      "g14",
+      "g15",
+      "g16",
+      "g17",
+      "g18",
+      "g19",
+      "g20"
+    ],
+    "diffs": [
+      {
+        "id": "g01",
+        "ndiff": 76
+      },
+      {
+        "id": "g02",
+        "ndiff": 32
+      },
+      {
+        "id": "g03",
+        "ndiff": 114
+      },
+      {
+        "id": "g04",
+        "ndiff": 59
+      },
+      {
+        "id": "g05",
+        "ndiff": 82
+      },
+      {
+        "id": "g06",
+        "ndiff": 76
+      },
+      {
+        "id": "g07",
+        "ndiff": 120
+      },
+      {
+        "id": "g08",
+        "ndiff": 48
+      },
+      {
+        "id": "g09",
+        "ndiff": 42
+      },
+      {
+        "id": "g10",
+        "ndiff": 35
+      },
+      {
+        "id": "g11",
+        "ndiff": 108
+      },
+      {
+        "id": "g12",
+        "ndiff": 115
+      },
+      {
+        "id": "g13",
+        "ndiff": 38
+      },
+      {
+        "id": "g14",
+        "ndiff": 106
+      },
+      {
+        "id": "g15",
+        "ndiff": 42
+      },
+      {
+        "id": "g16",
+        "ndiff": 126
+      },
+      {
+        "id": "g17",
+        "ndiff": 121
+      },
+      {
+        "id": "g18",
+        "ndiff": 91
+      },
+      {
+        "id": "g19",
+        "ndiff": 100
+      },
+      {
+        "id": "g20",
+        "ndiff": 41
+      }
+    ]
+  },
+  "chunk32_global_piecewise": {
+    "aggregate_sha256": "2e44e4d0a641b4d3881bc0b3856c57141486e01e9943f7496bc523f029f65de6",
+    "n_items": 20,
+    "n_diff_vs_orig_eager": 18,
+    "diff_ids": [
+      "g01",
+      "g03",
+      "g04",
+      "g05",
+      "g06",
+      "g07",
+      "g08",
+      "g09",
+      "g10",
+      "g11",
+      "g12",
+      "g13",
+      "g14",
+      "g15",
+      "g16",
+      "g17",
+      "g18",
+      "g19"
+    ],
+    "diffs": [
+      {
+        "id": "g01",
+        "ndiff": 77
+      },
+      {
+        "id": "g03",
+        "ndiff": 39
+      },
+      {
+        "id": "g04",
+        "ndiff": 48
+      },
+      {
+        "id": "g05",
+        "ndiff": 41
+      },
+      {
+        "id": "g06",
+        "ndiff": 52
+      },
+      {
+        "id": "g07",
+        "ndiff": 17
+      },
+      {
+        "id": "g08",
+        "ndiff": 2
+      },
+      {
+        "id": "g09",
+        "ndiff": 60
+      },
+      {
+        "id": "g10",
+        "ndiff": 20
+      },
+      {
+        "id": "g11",
+        "ndiff": 69
+      },
+      {
+        "id": "g12",
+        "ndiff": 76
+      },
+      {
+        "id": "g13",
+        "ndiff": 20
+      },
+      {
+        "id": "g14",
+        "ndiff": 95
+      },
+      {
+        "id": "g15",
+        "ndiff": 49
+      },
+      {
+        "id": "g16",
+        "ndiff": 5
+      },
+      {
+        "id": "g17",
+        "ndiff": 123
+      },
+      {
+        "id": "g18",
+        "ndiff": 74
+      },
+      {
+        "id": "g19",
+        "ndiff": 2
+      }
+    ]
+  },
+  "chunk32_v2_piecewise": {
+    "aggregate_sha256": "c5369cd9b273991da7a78ea6997c769c6a30b848911adef39201d745a53e9b22",
+    "n_items": 20,
+    "n_diff_vs_orig_eager": 4,
+    "diff_ids": [
+      "g05",
+      "g10",
+      "g17",
+      "g19"
+    ],
+    "diffs": [
+      {
+        "id": "g05",
+        "ndiff": 41
+      },
+      {
+        "id": "g10",
+        "ndiff": 21
+      },
+      {
+        "id": "g17",
+        "ndiff": 122
+      },
+      {
+        "id": "g19",
+        "ndiff": 26
+      }
+    ]
+  },
+  "chunk32_v2_eager": {
+    "aggregate_sha256": "c5369cd9b273991da7a78ea6997c769c6a30b848911adef39201d745a53e9b22",
+    "n_items": 20,
+    "n_diff_vs_orig_eager": 4,
+    "diff_ids": [
+      "g05",
+      "g10",
+      "g17",
+      "g19"
+    ],
+    "diffs": [
+      {
+        "id": "g05",
+        "ndiff": 41
+      },
+      {
+        "id": "g10",
+        "ndiff": 21
+      },
+      {
+        "id": "g17",
+        "ndiff": 122
+      },
+      {
+        "id": "g19",
+        "ndiff": 26
+      }
+    ]
+  }
+}

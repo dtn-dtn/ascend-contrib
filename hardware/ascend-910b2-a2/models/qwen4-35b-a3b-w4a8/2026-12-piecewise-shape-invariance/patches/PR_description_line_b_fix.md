@@ -1,0 +1,93 @@
+# 线 B：算子层正面 fix PR 文案（草稿）
+
+> 首发证据：`https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8`
+> 补丁：`0001-ascend-shape-invariant-unquantized-gemm.patch`
+> 单测：`test_linear_shape_invariance.py`
+> 验证报告：`../evidence/fix_proto/REPORT.md`
+
+**标题**：`[BugFix][Ascend] Make unquantized_gemm shape-invariant to M padding`
+
+**正文**：
+
+```markdown
+### What this PR does / why we need it?
+
+Fixes the root cause investigated under #27839 (and the isolated kernel issue
+reported separately): on Ascend 910B, `torch.nn.functional.linear` /
+`torch.ops.vllm.unquantized_gemm` selects a K-tiling / reduction branch that
+depends on the concrete M shape. `FULL_AND_PIECEWISE` prefill pads M to a
+capture size (e.g. 60 -> 64), so the same 60-token prefix produces different
+outputs in eager vs graph execution (28/122880 elements, 22 rows at layer0
+`linear_attn.out_proj`), which propagates through 40 layers and flips sampled
+tokens (e.g. g12 step-11 token 328 -> 1558).
+
+This PR makes `vllm_ascend/ops/linear.py::unquantized_gemm` shape-invariant by
+splitting M into fixed 32-row chunks with the tail zero-padded to 32. Every
+sub-GEMM executes exact shape `(32, K, N)` regardless of the original M, so
+CANN selects one reduction order for all prefill shapes. M<=8 (decode) bypasses
+unchanged, preserving decode numerics and latency. Output shape, dtype and
+`unquantized_gemm_fake` are unchanged.
+
+A 52-case operator scan (K=1024..8192, M=1..260, bf16/fp16 x 3 seeds, three
+GEMM entry points) shows:
+- before: 28/52 cases SHAPE_NON_INVARIANT;
+- after: 0/52 SHAPE_NON_INVARIANT, and 52/52 bit-identical to direct eager GEMM.
+
+End-to-end 20-prompt correctness gate (Qwen4-35B-A3B-w4a8, 910B2,
+max_num_seqs=32, MTP-3, temperature=0):
+- patched `FULL_AND_PIECEWISE` and patched `enforce-eager` produce the
+  identical `aggregate_sha256=c5369cd9b273991da7a78ea6997c769c6a30b848911adef39201d745a53e9b22`
+  (20/20 prompts bit-identical, zero divergence);
+- the original g12 divergence (328 -> 1558) is eliminated.
+
+### Known trade-offs (disclosed up front)
+
+1. **Numerical baseline shift**: the patched gate differs from the historical
+   unpatched eager baseline (`daf0f1e2...`) on 4 of 20 prompts (g05/g10/g17/g19).
+   Both branches have identical error against the CPU fp32 reference
+   (max 0.60611 / mean 0.07178), so neither is "more accurate"; this patch
+   trades unchanged historical outputs for eager/graph consistency. Users who
+   must keep the exact historical outputs can use `FULL_DECODE_ONLY` (see the
+   separate config-layer fix).
+2. **Prefill GEMM cost**: isolated K=4096/N=2048/bf16 GEMM goes from 0.159ms to
+   0.476ms at M=60 (3.0x) and 0.160ms to 0.747ms at M=128 (4.7x); M<=8 is
+   unchanged at 0.057ms. End-to-end ABBA performance has not been measured yet,
+   so this PR makes no throughput claim. If maintainers prefer, this fix can be
+   gated behind an explicit opt-in while the config-layer default remains in
+   place.
+
+### Does this PR introduce _any_ user-facing change?
+
+Yes — numerical outputs on Ascend BF16/FP16 unquantized prefill GEMM may shift
+to the fixed-32-row reduction order, while becoming invariant to graph padding.
+No CLI flag or config schema change.
+
+### How was this patch tested?
+
+- `git apply --check` clean on both `f76408ca` and latest `main` (`54597531`).
+- `pytest -q --noconftest tests/ut/test_linear_shape_invariance.py`: **18 passed**
+  on Ascend 910B2 with `--noconftest` (the host vllm version predates the
+  latest main conftest's worker patches; full CI conftest expected on
+  matched-stack runners).
+- 52-case operator parameter scan: 0 non-invariant, 52/52 eager-identical.
+- 20-prompt e2e gate: patched eager == patched piecewise (20/20).
+- Full evidence archive: https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance
+
+### Checklist
+
+- [x] Root-cause isolation to CANN GEMM M-tiling (CPU control, 3 entry points, 52-case scan)
+- [x] NPU unit tests covering M=60->64 and boundary shapes
+- [x] End-to-end correctness gate (eager == piecewise)
+- [x] Trade-offs disclosed (numerical baseline shift, prefill GEMM cost)
+- [ ] Full matched-stack CI conftest and ABBA performance on NPU CI
+```
+
+## 提交前检查
+
+- [ ] 先用本人账号发线 B 根因 issue（见 `../repro/issue_body.md`）
+- [ ] 从 `vllm-project/vllm-ascend` 最新 `main` 建 fork 分支，应用本目录
+      `0001-ascend-shape-invariant-unquantized-gemm.patch`，拷贝
+      `test_linear_shape_invariance.py` 到 `tests/ut/`
+- [ ] 在匹配版本的 CI 环境跑完整 `pytest`（含 conftest）
+- [ ] `git commit -s`（DCO 签署，不要手写 `Signed-off-by`）
+- [ ] 开 PR 并关联线 B 根因 issue 与 #27839
