@@ -4,7 +4,7 @@ e0dde7da66ca7a3b50e5971bccb712dd6ea3d3c5e9b7925b8c03a682a6922f41  CONTRIBUTING.m
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
 971a849d4ff7734485d352dd4c2b95dd30fb30e001714b6d5ea30dba02251f61  NOTICE
 76e537a14141264a2a11e9d24feee1739aac607f9315fc557e726cb61b59a334  README.md
-976b716dfe7fe61666672417af721c84bc34a19db4084f0d0f28fe3872ecde0e  UPSTREAM_POSTING_CHECKLIST.md
+fc0a900e44bfd6e1caa4f72d02209959115c6a702598427c173ea22a03aac903  UPSTREAM_POSTING_CHECKLIST.md
 e9243b32d126111b003d784701c3f6062515182175e6c562a4642b7236c04667  _templates/contribution/README.md
 240ec273a8378ba45f3f18b523b75784babdea7874dea5b816fb17b9bca80f6b  _templates/contribution/meta.yaml
 b54cc5ab94d7ec421f410ffd8148e458657e2e33137694afb19dcd736f2317a0  environments/ascend-910b2-a2.yaml
@@ -29,7 +29,7 @@ cd5f20520ad39051840531e404687888f4c6adb2402fea09c6e5e1f86b11fed9  hardware/ascen
 1086925244bd9c548083dd63e6a34206a4d8ae98d13c0a4d0960299cf720b146  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/release_note_fragment.yaml
 46df70ab863f2be546a613f75c33aa83f4070ce552110796880d2182ea73edb8  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/test_platform_qwen4_cudagraph.py
 15032e9f949e5f04edde0b46294a1141ea40ba701838c6976b2f7f3d459beca6  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/verification.txt
-bb17e39d6ca1eb918bd2751d20fead88b92acaf4fd882b0cba4190d522f09183  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/issue_body.md
+eef1a87c569d7869b4be7e6f4c9380770e2103b738156f0ec645e539ec7d2124  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/issue_body.md
 d5271c964d5a0dd77e8adf03573ecc469265743eed15bd0df26f8083367e803e  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/repro_unquantized_gemm_m60_m64.py
 2294e7f4ac83969d0a232c7cc5dbcbe6a34324f760822df73a1e44fd9dbf4f86  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/result_cpu.json
 ee3289f85fbb27c1789fd82b9b23725c2203ba648cedcfdede523fd27199465f  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/result_npu.json

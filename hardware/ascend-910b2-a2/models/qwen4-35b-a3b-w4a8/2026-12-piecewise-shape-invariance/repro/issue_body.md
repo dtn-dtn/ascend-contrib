@@ -75,6 +75,28 @@ Conclusion: graph capture / npugraph_ex / ACL graph replay and PLE/QSA splitting
 boundaries are **not** the cause; the sole trigger is the GEMM/MoE numerical
 dependence on the token dimension M (shape non-invariance).
 
+### Parameter scan (52 cases, 0 errors)
+
+A 52-case sweep on the same 910B2 device (`cases.jsonl` / `REPORT.md` attached)
+shows this is **not a sporadic 1-ulp noise but a structured CANN GEMM tiling
+branch difference**, and that `unquantized_gemm` is only the entry point where we
+first observed it:
+
+| Axis | Measured boundary |
+|---|---|
+| K | `K=1024/2048`: all 6 cases `ndiff=0`; `K=4096/8192`: consistently non-invariant |
+| M | `M<=8`: 0; `15/16 -> 64`: 4 elements; `31/32/33 -> 64`: 13-14; `60..63 -> 64`: 28-31; `192 -> 196`: 87; `256 -> 260`: 128 |
+| Pad alignment | `61->65`, `62->66`, `63->67` (non-4-aligned pad): 0; `96->128`: 0 but `100->128`: 48 -> depends on internal tiling branch, not padding row count |
+| Dtype | bf16 / fp16 x 3 seeds: all 6 trigger; fp16 worse (205-220 elements / 59-60 rows, max abs diff 0.125) |
+| Entry points | `unquantized_gemm`, `F.linear`, `torch.matmul` give **identical** statistics (28/122880, 22 rows, max abs diff 0.5) |
+| Determinism | 2 repeats per shape: `ndiff=0`; each branch is individually deterministic |
+| CPU fp32 reference | `small_vs_cpu_ref` and `padded_vs_cpu_ref` both max 0.60611 / mean 0.07178 -> reduction/tiling order difference, neither branch is simply "more accurate" |
+| Chunking workaround | splitting M=60 into 32+28 matches direct M=60 bit-for-bit (`chunk_vs_small=0`) but still differs from the M=64 prefix by 28 elements -> chunking does not fix it |
+
+Conclusion: the root cause is in the **CANN BF16 GEMM kernel** (K-tiling /
+reduction order), not the Python wrapper in `vllm_ascend/ops/linear.py`; switching
+GEMM entry points or chunking M cannot eliminate the divergence.
+
 ### Related issues / PRs
 
 - #27839: default `FULL_AND_PIECEWISE` NaN / MTP-QSA crashes; config-layer
@@ -84,13 +106,17 @@ dependence on the token dimension M (shape non-invariance).
   does not cover Ascend `unquantized_gemm` M-padding in the default path.
 - #26331 (GDN state slots) and #27038 (PLE/QSA piecewise replay boundaries):
   ruled out by the bit-identical GDN core and same-shape graph/eager results.
+- #28388 (draft PR by `vogtsw`): proposes a narrower config-layer default for
+  A2 BF16 TP2 QSA with LoRA/MTP; it explicitly defers the underlying kernel
+  issue, which the scan above addresses.
 
 ### Suggested direction
 
-Make the Ascend BF16 GEMM / MoE grouped GEMM numerically invariant to M
+Make the CANN BF16 GEMM / MoE grouped GEMM numerically invariant to M and K
 (fixed tiling and accumulation order for rows < M, or shape-independent
 padding handling), so that valid rows of a padded prefill batch produce
-bit-identical results to an unpadded run. Until then, `FULL_DECODE_ONLY`
+bit-identical results to an unpadded run. Changing `vllm_ascend/ops/linear.py`
+entry points or chunking M does not help. Until then, `FULL_DECODE_ONLY`
 avoids padded piecewise prefill entirely.
 
 Full probe evidence, run metadata and response JSONs are archived at
@@ -103,7 +129,8 @@ if the maintainers agree on the target layer (ops/linear.py vs CANN BLAS configu
 ## 状态与发送前检查
 
 - [x] 云端 910B 已跑 `repro_unquantized_gemm_m60_m64.py`（`torch.ops.vllm.unquantized_gemm`），NPU/CPU 结果 JSON 已落在本目录（`result_npu.json` / `result_cpu.json`）。
-- [ ] 上传本目录 `repro_unquantized_gemm_m60_m64.py`、`result_npu.json`、`result_cpu.json`
-  与 `../evidence/evidence_pass8.txt` 作为附件。
+- [ ] 上传本目录 `repro_unquantized_gemm_m60_m64.py`、`result_npu.json`、`result_cpu.json`、
+  `../evidence/evidence_pass8.txt`，以及 `../evidence/kernel_scan/REPORT.md` 与
+  `../evidence/kernel_scan/cases.jsonl` 作为附件。
 - [ ] 正文里的哈希/版本与 `../evidence/run_meta/*.meta` 一致。
 - [ ] 用本人 GitHub 账号发 issue，保留 URL 与时间戳；首发证据见 https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8。
