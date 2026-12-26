@@ -8,11 +8,13 @@
 
 按顺序执行，全部由本人 GitHub 账号操作：
 
-## Step 1 — #27839 认领评论（固定时间戳，防撞车）
+## Step 1 — #27839 认领评论（**已完成**，固定时间戳，防撞车）
 
-- 目标：`https://github.com/vllm-project/vllm-ascend/issues/27839`
-- 文本：`.../patches/PR_description_and_claim_comment.md` 第 1 节
-- 当前状态：open / 0 评论 / 无 assignee / 无 linked PR（2026-12-25 12:23 CST 复核）
+- 已发布：https://github.com/vllm-project/vllm-ascend/issues/27839#issuecomment-8088813489
+  （`dtn-dtn`，2026-12-26T08:36:52Z / 16:36:52 CST）
+- 文本：`.../patches/PR_description_and_claim_comment.md` 第 1 节（已更新为发布版）
+- 口径：指回 #28681；声明准备中的窄化框架侧 fix PR（仅 `K>=4096 and 8<M<=64`）；
+  明确不与 #28388 重复，若维护者偏好配置层路线则贡献 910B2 证据
 
 ## Step 2 — 线 B 根因 issue（**已完成**，固定发现权）
 

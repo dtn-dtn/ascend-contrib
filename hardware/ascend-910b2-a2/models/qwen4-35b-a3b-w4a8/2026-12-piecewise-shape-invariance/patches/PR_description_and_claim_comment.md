@@ -6,34 +6,38 @@
 
 ---
 
-## 1. 先在 #27839 下发的认领评论（固定时间戳，防撞车）
+## 1. #27839 认领评论（已发布，固定时间戳）
+
+- 已发布：https://github.com/vllm-project/vllm-ascend/issues/27839#issuecomment-8088813489
+  （`dtn-dtn`，2026-12-26T08:36:52Z / 16:36:52 CST）
+- 口径：指回根因 issue #28681；声明处于准备中的窄化框架侧 fix PR（仅
+  `K>=4096 and 8<M<=64`）；明确不与已 ready for review 的 #28388 重复，
+  若维护者偏好配置层路线则把 910B2 证据贡献过去。
 
 ```text
-I am working on a config-layer fix for this: defaulting Qwen4Exp on Ascend to
-FULL_DECODE_ONLY in `vllm_ascend/platform.py::_update_compilation_modes` (with an
-explicit `additional_config.enable_qwen4_piecewise_cudagraph=true` opt-in), so the
-runtime default matches the published recipes.
+Update on the shape-invariance issue behind #27839:
 
-Additional evidence from our Qwen4-35B-A3B-w4a8 910B2 runs (max_num_seqs=32,
-MTP-3):
-- FULL_DECODE_ONLY / eager / compile_only: correctness gate 20/20 bit-identical.
-- FULL_AND_PIECEWISE: gate 19/20; a 60-token prompt is padded to capture size 64,
-  and Ascend `unquantized_gemm` (F.linear) is not shape-invariant between M=60 and
-  M=64 (first seen at layer0 `linear_attn.out_proj`, 28/122880 elements, max abs
-  diff 0.0078125), which propagates across 40 layers and flips the sampled token
-  at decode step 11 (328 -> 1558).
-- With an actual 64-token prompt, FULL_AND_PIECEWISE and eager are bit-identical
-  at all exposed piece boundaries (>4M elements) and produce identical 16 tokens.
+I have isolated the numerical root cause and filed #28681: on Ascend 910B2,
+`unquantized_gemm` is not shape-invariant when M is padded from 60 to 64
+(padding switches the CANN MatMulV2 kernel binary; 28/122880 elements differ
+by 1 bf16 ulp at layer0, amplifying to a token flip at decode step 11).
+Repro, kernel-level evidence and a 52-case shape scan are in #28681.
 
-Full evidence, minimal repro and the config-layer patch are archived at
-https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance (commit acb202ef9b30ff55d62c6d775fb123a9792cecb8, DCO signed).
+I am preparing a narrow framework-side fix PR (`vllm_ascend/ops/linear.py`,
+only `K >= 4096 and 8 < M <= 64`): 23/23 NPU unit tests, gate 20/20
+(`daf0f1e2`, 14/14 independent runs), and same-instance 4v4 ABBA
+throughput/TPOT within the pre-registered noise band. Coverage is explicitly
+limited to that window; M > 64 non-invariance remains out of scope and the
+CANN-side root cause is tracked in #28681.
 
-This is a config-layer workaround; the isolated kernel-level repro and a
-framework-side shape-invariance fix are prepared separately so the underlying
-numerical issue is not hidden by the default change.
+On the config-layer workaround: #28388 (decode-only default for A2 BF16 TP2
+QSA + LoRA/MTP) is already open and marked ready for review, so I do not plan
+to duplicate it. If maintainers prefer the config-layer route, I can
+contribute our 910B2 evidence (FULL_DECODE_ONLY 20/20 vs FULL_AND_PIECEWISE
+19/20, 12-24 ABBA) and the opt-in patch to that effort instead.
 
-I am sharing the patch and verification notes here; please let me know if you
-are already working on the same approach so we can avoid duplicate work.
+Evidence archive (DCO-signed, timestamped):
+https://github.com/dtn-dtn/ascend-contrib/tree/5d3be4f4d01adfa7ce8be51075347a195e16362f/hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance
 ```
 
 ---
