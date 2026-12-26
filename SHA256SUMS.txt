@@ -4,7 +4,7 @@ e0dde7da66ca7a3b50e5971bccb712dd6ea3d3c5e9b7925b8c03a682a6922f41  CONTRIBUTING.m
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
 971a849d4ff7734485d352dd4c2b95dd30fb30e001714b6d5ea30dba02251f61  NOTICE
 76e537a14141264a2a11e9d24feee1739aac607f9315fc557e726cb61b59a334  README.md
-ce30b2757d141689e0bb39dc40dee4938bb936d616032b9fbad97286b9786f39  UPSTREAM_POSTING_CHECKLIST.md
+f53fe0a53f4e7cf99969d64a5fb0fb77b62cc66a446a0fb2d155135c5a5df92e  UPSTREAM_POSTING_CHECKLIST.md
 e9243b32d126111b003d784701c3f6062515182175e6c562a4642b7236c04667  _templates/contribution/README.md
 240ec273a8378ba45f3f18b523b75784babdea7874dea5b816fb17b9bca80f6b  _templates/contribution/meta.yaml
 b54cc5ab94d7ec421f410ffd8148e458657e2e33137694afb19dcd736f2317a0  environments/ascend-910b2-a2.yaml
@@ -36,7 +36,7 @@ c91a2afbcd83720c93425b986fb825b3323742732cd71ce95e654cdc11c99cae  hardware/ascen
 8406a115f55d957eff9e5e36ff086647f6ef2594f1b87183ea87bd58a1a10590  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/abba_analysis.txt
 2be64f94238c8f15ea63a0685f4eab6c25891ee3f5fd472176324c62ec8f19d7  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/abba_summary.json
 306a784376877b12fcb34dd2a2e27719bed870d2dcafdce86028d3865615d567  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/v1_ut_result_20261226.txt
-2088c4aff0b1f971025761c78fc9c6e240f45a160797fe89a574e53c5c356f9e  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/meta.yaml
+870d31b1d1b0447b2911be1a012af11b2cc0ab4201fa9e3eed2824bf88038df3  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/meta.yaml
 1eda982d29bc1731c8f2f3274b3f0c9df7923d4899a4ca1e9f07920d563160bf  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/0001-ascend-shape-invariant-unquantized-gemm.patch
 4c12eb92a670be79261cc9975c3528941b3b5a648b09a7346edda9ce4dbb6984  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/0001-qwen4-default-full-decode-only.patch
 343087c17ed04a8b98d0b19b65827af4e9491de303e92bdfc85e652223867030  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/0002-narrow-ascend-shape-invariant-gemm.patch
@@ -48,7 +48,7 @@ db7b088ca5ffd729ba78b8b8f0f389cd0a2b4e99bc993cadcbfa79dbb50ebe78  hardware/ascen
 0d2835adc07e2af4bb48d951e92b1b1ea446b53c3fcc63c2bad323374d0ad9d1  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/test_linear_shape_invariance_narrow.py
 46df70ab863f2be546a613f75c33aa83f4070ce552110796880d2182ea73edb8  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/test_platform_qwen4_cudagraph.py
 0cafd18dc3911674f8765daf71a0a4b23007a2f37d48ad1f418c1433f3c91473  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/verification.txt
-11f82a34c29f8067b5c9f8bf9c3de41b726e32c60ce8f8fd99e436307d3fe0c5  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/issue_body.md
+131e40a37770e76623bd1933f1cabf8488782378ce3b9b73ad718e82e95b94e3  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/issue_body.md
 d5271c964d5a0dd77e8adf03573ecc469265743eed15bd0df26f8083367e803e  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/repro_unquantized_gemm_m60_m64.py
 2294e7f4ac83969d0a232c7cc5dbcbe6a34324f760822df73a1e44fd9dbf4f86  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/result_cpu.json
 ee3289f85fbb27c1789fd82b9b23725c2203ba648cedcfdede523fd27199465f  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/result_npu.json

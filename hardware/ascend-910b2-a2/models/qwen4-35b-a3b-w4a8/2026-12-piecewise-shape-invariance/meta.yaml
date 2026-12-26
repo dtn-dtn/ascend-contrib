@@ -1,7 +1,7 @@
 id: 2026-12-piecewise-shape-invariance
 title: Ascend unquantized_gemm shape non-invariance under FULL_AND_PIECEWISE prefill padding
 kind: fix
-status: drafted
+status: posted
 created: 2026-12-25
 axes:
   framework: [vllm-ascend]
@@ -10,7 +10,7 @@ axes:
   topic: [cudagraph, shape-invariance, gemm]
 upstream:
   repo: vllm-project/vllm-ascend
-  issues: ["#27839"]
+  issues: ["#27839", "#28681"]
   prs: []
   related: ["#26956", "#28388", "#24842", "#24783"]
 environment_refs: [ascend-910b2-a2]

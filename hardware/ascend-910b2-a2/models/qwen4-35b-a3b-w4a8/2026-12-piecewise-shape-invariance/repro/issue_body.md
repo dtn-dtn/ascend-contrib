@@ -7,7 +7,8 @@
 >
 > 目标仓库：`vllm-project/vllm-ascend`（与 #27839 同仓）。
 > 首发证据已公开：`https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance`（commit `acb202ef9b30ff55d62c6d775fb123a9792cecb8`，UTC 2026-12-25T02:40:10Z，DCO 签署）。
-> 发送前按 `UPSTREAM_POSTING_CHECKLIST.md` 把附件上传即可。
+> 发布版正文链接指向当前贡献树 commit `6c61dad6053dfc6c91fdccca7e612b6ee93c3c1b`：
+> https://github.com/dtn-dtn/ascend-contrib/tree/6c61dad6053dfc6c91fdccca7e612b6ee93c3c1b/hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance
 
 ---
 
@@ -44,7 +45,7 @@ the exact NaN path from this padding alone.
 
 ### Minimal repro
 
-Script: `repro_unquantized_gemm_m60_m64.py` (attached / at `https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance/repro/`).
+Script and result JSONs: [https://github.com/dtn-dtn/ascend-contrib/tree/6c61dad6053dfc6c91fdccca7e612b6ee93c3c1b/hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/](https://github.com/dtn-dtn/ascend-contrib/tree/6c61dad6053dfc6c91fdccca7e612b6ee93c3c1b/hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro) (`repro_unquantized_gemm_m60_m64.py`, `result_npu.json`, `result_cpu.json`).
 
 ```
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
@@ -149,9 +150,10 @@ archive below.
   does not cover Ascend `unquantized_gemm` M-padding in the default path.
 - #26331 (GDN state slots) and #27038 (PLE/QSA piecewise replay boundaries):
   ruled out by the bit-identical GDN core and same-shape graph/eager results.
-- #28388 (draft PR by `vogtsw`): proposes a narrower config-layer default for
-  A2 BF16 TP2 QSA with LoRA/MTP; it explicitly defers the underlying kernel
-  issue, which the scan above addresses.
+- #28388 (PR by `vogtsw`, open, marked ready for review on 2026-12-26): proposes
+  a narrower config-layer default for A2 BF16 TP2 QSA with LoRA/MTP; it
+  explicitly defers the underlying kernel issue, which the localisation above
+  addresses.
 
 ### Positive fix (framework side): narrow window proposed, full M rejected
 
@@ -208,10 +210,13 @@ cover all shapes (including M>64) and avoid any framework-side chunking. MoE
 grouped GEMM was not isolated at kernel level and should be checked by the
 maintainer/CANN side.
 
-Full probe evidence, run metadata, response JSONs, kernel scan and positive-fix
-records are archived at the first-release snapshot (DCO signed):
-https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance
-(current layout: `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance`).
+Full probe evidence, run metadata, kernel scan, CANN kernel-binary localisation and
+both candidate fixes are archived in the public contribution tree (DCO signed commits):
+https://github.com/dtn-dtn/ascend-contrib/tree/6c61dad6053dfc6c91fdccca7e612b6ee93c3c1b/hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance
+(first-release snapshot of the initial repro: https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance ;
+key files: `repro/`, `evidence/evidence_pass8.txt`, `evidence/kernel_scan/`,
+`evidence/cann_mechanism/`, `evidence/fix_proto/`, `evidence/v1_narrow/`,
+`patches/`).
 I can provide the raw logs and collaborate on either the framework-side patch
 above or a CANN BLAS-side report, depending on the target layer the maintainers
 prefer.
@@ -232,5 +237,5 @@ prefer.
   - `evidence/cann_mechanism/README.md` 及同目录 json/jsonl/txt
   - `evidence/v1_narrow/v1_ut_result_20261226.txt`、`evidence/v1_narrow/abba_summary.json`、`evidence/v1_narrow/abba_analysis.txt`
 - [ ] 正文里的哈希/版本与 `../evidence/run_meta/*.meta` 一致。
-- [ ] 用本人 GitHub 账号发 issue，保留 URL 与时间戳；把 issue 号回填到 `UPSTREAM_POSTING_CHECKLIST.md` 与 `meta.yaml` 的 `upstream.issues`。
+- [x] 已用本人 GitHub 账号 `dtn-dtn` 发布：https://github.com/vllm-project/vllm-ascend/issues/28681 （2026-12-26T08:21:48Z / 16:21:48 CST，标签由维护者分诊）；issue 号已回填 `UPSTREAM_POSTING_CHECKLIST.md` 与 `meta.yaml` 的 `upstream.issues`。
 - [ ] 首发证据见 https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8。

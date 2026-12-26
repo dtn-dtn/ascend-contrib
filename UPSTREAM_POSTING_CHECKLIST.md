@@ -14,10 +14,16 @@
 - 文本：`.../patches/PR_description_and_claim_comment.md` 第 1 节
 - 当前状态：open / 0 评论 / 无 assignee / 无 linked PR（2026-12-25 12:23 CST 复核）
 
-## Step 2 — 线 B 根因 issue（先发，固定发现权）
+## Step 2 — 线 B 根因 issue（**已完成**，固定发现权）
+
+- 已发布：https://github.com/vllm-project/vllm-ascend/issues/28681
+  - 标题：`[Bug]: Ascend unquantized_gemm is not shape-invariant when M is padded from 60 to 64 (Qwen4Exp piecewise prefill)`
+  - 作者 `dtn-dtn`，2026-12-26T08:21:48Z（16:21:48 CST），open；正文 13,470 字符，9 个小节，
+    证据链接指向 commit `6c61dad6053dfc6c91fdccca7e612b6ee93c3c1b` 的当前贡献树（另注首个快照 `acb202e`）。
+  - 创建时 API 未能附加 `bug` 标签（非 collaborator 无标签权限），待维护者分诊。
 
 - 目标：New issue @ `vllm-project/vllm-ascend`
-- 标题与正文：`.../repro/issue_body.md` 代码块内
+- 原始正文：`.../repro/issue_body.md` 代码块内（已发布版链接见上）
 - 附件（与 `.../repro/issue_body.md` 清单一致）：
   - `.../repro/repro_unquantized_gemm_m60_m64.py`
   - `.../repro/result_npu.json`, `.../repro/result_cpu.json`
@@ -30,7 +36,7 @@
   - `.../evidence/v1_narrow/`（V1 窄化修复：23 UT 日志、4v4 ABBA 摘要）
 - 公开前口径：不宣称 CANN 内部 tiling 已确认、不宣称 MoE grouped GEMM 已内核级
   隔离、不把有限 BF16 漂移等同于 #27839 的 NaN/地址错误唯一根因。
-- 发布后把 issue 号回填到本文件和 `meta.yaml` 的 `upstream.issues`
+- [x] 已回填 issue 号 #28681 到本文件和 `meta.yaml` 的 `upstream.issues`（并更新 `status: posted`）
 
 ## Step 2b — 线 B-V1 算子层窄化 fix PR（推荐；框架侧、保留图模式）
 
@@ -43,9 +49,9 @@
   1.55%/1.66%），不宣称吞吐收益、无已证实恶化。
 - 覆盖边界（PR 正文最显眼处必须保留）：只修 `K>=4096 and 8<M<=64`；`M>64`（64->68、
   96->100、100->128、127->128、192->196、256->260）仍非不变，不在本 PR 范围内。
-- 发布前检查：确认 Step 2 的 issue 号已写入 PR 正文；关注维护者对硬编码窗口的接受度
+- 发布前检查：确认 `#28681` 已写入 PR 正文；关注维护者对硬编码窗口的接受度
   （必要时改为 env/config 开关）。
-- 建议与线 A 分两个 PR 提交，本 PR 关联 Step 2 的 issue 与 #27839。
+- 建议与线 A 分两个 PR 提交，本 PR 关联 #28681 与 #27839。
 
 ### 附：线 B 全量 chunk32（**已判负，不要作为默认 PR 提交**）
 
@@ -80,7 +86,7 @@
     "Relation to #28388" 小节；
   - 维护者邀请协作 → 转协作，保留首发快照时间戳作为归属证据。
 - 开 PR，正文见 `.../patches/PR_description_and_claim_comment.md` 第 3 节，写 `Fixes #27839`
-- 关联 Step 2 的根因 issue；发布后回填 `meta.yaml` 的 `upstream.prs` 并把状态
+- 关联根因 issue #28681；发布后回填 `meta.yaml` 的 `upstream.prs` 并把状态
   从 `drafted` 更新为对应状态（重新生成 `SHA256SUMS.txt`）
 
 ## 后续（CANN BLAS 侧长期修复）
@@ -113,7 +119,8 @@ MoE grouped GEMM 尚未做内核级独立隔离，建议由维护者/CANN 侧继
 ## 相关/重叠的上游 PR（非本人提交，注意区分）
 
 - `https://github.com/vllm-project/vllm-ascend/pull/28388` — `[BugFix][Qwen4] Default A2 BF16 TP2 QSA LoRA and MTP to decode-only graphs`
-  - 作者 `vogtsw`，open draft，创建 `2026-12-25T02:51:57Z`（10:51:57 CST，晚于本仓首发提交 `acb202e` 的 `02:40:10Z` 约 12 分钟）；`Refs #27839`（非 `Fixes`）。
+  - 2026-12-26 16:15 CST 复核：仍 open，作者已标 ready for review（非 draft）；A2 BF16 TP2 nightly-main 复测 ci-basic 绿、默认选到 FULL_DECODE_ONLY、LoRA/MTP1 各 3 次 0 报错；显式 FULL_AND_PIECEWISE 对照在 capture 阶段报 NPUGraph 507903 未完成；作者已 @ 维护者请求 review/ready-precise。
+  - 作者 `vogtsw`，创建 `2026-12-25T02:51:57Z`（10:51:57 CST，晚于本仓首发提交 `acb202e` 的 `02:40:10Z` 约 12 分钟）；`Refs #27839`（非 `Fixes`）。
   - 范围更窄：仅 A2 profile 下 BF16、非量化、TP2、Qwen4 QSA 且 LoRA/MTP 启用时把 O2 默认设为 decode-only graphs；改 `hardware_profile.py`、`platform.py`、UT、`release_notes/fragments/28388.yaml`。
   - 验证缺口：仅 CPU harness 6 子用例；matched-stack pytest 与 A2 TP2 NPU 复测均 Pending，无吞吐数据。
   - 后续动态（12:35 CST 复核）：作者于 `12:09:13 CST` 推第 3 个 commit `3bdfb54`（修 `model_config` 缺失导致的 SP-threshold 测试报错并补 `hf_text_config` 覆盖）；此前 `ci-basic` 曾 failure；作者明确继续保持 draft，等待 A2 BF16 TP2 上 LoRA 与 MTP 分开验证，并请求维护者加 `ready-precise` 标签以跑 NPU 套件。
