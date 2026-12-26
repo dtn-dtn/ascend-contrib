@@ -33,9 +33,9 @@ bba8acb5054156f97b6890e942f8c6be52999f5e07fa9f25dccf77b3e9384a6f  hardware/ascen
 8f66961d30bb550ad1ae9f1eec8e17e91358abd09fa2043e990b8693aa27be8b  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/run_meta/eager_run.meta
 4dfaec994b4cbacf2ed99d7d632ad419658857aea39997a4777b1ef18f5a5a75  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/run_meta/graph64_run.meta
 c91a2afbcd83720c93425b986fb825b3323742732cd71ce95e654cdc11c99cae  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/run_meta/graphfull_run.meta
-55aa89bd0ecca8992d5a21a0edf9a4521e76e23b172be4065d9a9dc31ed1311e  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/abba_analysis.txt
-fd329ce234b4ece0f9dda0f048a04a68830f5b45d13d48b3e684cf821c34527e  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/abba_summary.json
-3b1c6d52f429380cc4a9cee7bfd84afb360c6d5edf853345118efcc3e2e484cb  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/v1_ut_result_20261226.txt
+8406a115f55d957eff9e5e36ff086647f6ef2594f1b87183ea87bd58a1a10590  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/abba_analysis.txt
+2be64f94238c8f15ea63a0685f4eab6c25891ee3f5fd472176324c62ec8f19d7  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/abba_summary.json
+306a784376877b12fcb34dd2a2e27719bed870d2dcafdce86028d3865615d567  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/evidence/v1_narrow/v1_ut_result_20261226.txt
 2088c4aff0b1f971025761c78fc9c6e240f45a160797fe89a574e53c5c356f9e  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/meta.yaml
 1eda982d29bc1731c8f2f3274b3f0c9df7923d4899a4ca1e9f07920d563160bf  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/0001-ascend-shape-invariant-unquantized-gemm.patch
 4c12eb92a670be79261cc9975c3528941b3b5a648b09a7346edda9ce4dbb6984  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/patches/0001-qwen4-default-full-decode-only.patch
