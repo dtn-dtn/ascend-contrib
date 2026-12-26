@@ -1,0 +1,61 @@
+{
+  "device": "npu:0",
+  "torch": "2.10.0+cpu",
+  "n_cases": 52,
+  "orig_non_invariant": 28,
+  "patched_non_invariant": 7,
+  "drift_small_cases": 4,
+  "drift_pad_cases": 21,
+  "residual": [
+    [
+      96,
+      100,
+      4096,
+      "torch.bfloat16",
+      47
+    ],
+    [
+      100,
+      128,
+      4096,
+      "torch.bfloat16",
+      48
+    ],
+    [
+      127,
+      128,
+      4096,
+      "torch.bfloat16",
+      61
+    ],
+    [
+      127,
+      131,
+      4096,
+      "torch.bfloat16",
+      49
+    ],
+    [
+      128,
+      132,
+      4096,
+      "torch.bfloat16",
+      50
+    ],
+    [
+      192,
+      196,
+      4096,
+      "torch.bfloat16",
+      87
+    ],
+    [
+      256,
+      260,
+      4096,
+      "torch.bfloat16",
+      128
+    ]
+  ],
+  "elapsed_s": 2.44
+}

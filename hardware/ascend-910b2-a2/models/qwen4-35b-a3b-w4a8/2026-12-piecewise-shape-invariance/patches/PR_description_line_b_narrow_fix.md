@@ -4,7 +4,7 @@
 > 补丁：`0002-narrow-ascend-shape-invariant-gemm.patch`（仅改 `vllm_ascend/ops/linear.py`；应用后 SHA-256 `e2f23c3d3bb925dafa75709d1cd8136f1a496e1af4efdad114af5a4eed3be4e8`）。
 > 单测：`test_linear_shape_invariance_narrow.py`（Ascend 910B2 NPU，**23 passed**）。
 > 分类：`fix:`（数值一致性）；不宣称吞吐收益，perf 数据只作「未观察到恶化」的验证记录。
-> 证据目录：`../evidence/v1_narrow/`。
+> 证据目录：`../evidence/v1_narrow/`（含 `supplement_20261226/` 补充实验）。
 
 **标题**：`[BugFix][Ascend] Restore unquantized_gemm shape invariance for the piecewise prefill window (K>=4096, 8<M<=64)`
 
@@ -41,15 +41,23 @@ unchanged.
 
 Coverage and non-goals (please read before merging):
 - Covered window: `K >= 4096 and 8 < M <= 64` (e.g. 15/31/60/61/62/63 -> 64
-  at K=4096 or 8192). This is the piecewise capture-bucket boundary that
-  produces the observed divergence.
-- Not covered: shapes with M > 64 from the same 52-case scan remain
-  non-invariant (`64->68`, `96->100`, `100->128`, `127->128`, `192->196`,
-  `256->260`, ...). This PR does not fix those; a CANN kernel-side fix is the
-  long-term solution and the full-shape workaround was rejected (see
-  trade-offs below).
+  at K=4096 or 8192; also 64->68 in the 52-case scan). This is the piecewise
+  capture-bucket boundary that produces the observed divergence. In the
+  before/after 52-case scan, 21 of the 28 non-invariant cases become
+  bit-identical under the patch.
+- Not covered: 7/52 cases remain non-invariant; all have `m_small >= 96`
+  (`96->100`, `100->128`, `127->128`, `127->131`, `128->132`, `192->196`,
+  `256->260`), with identical diff counts to before the patch. This PR does
+  not fix those; a CANN kernel-side fix is the long-term solution and the
+  full-shape workaround was rejected (see trade-offs below).
 - Does not eliminate padding rows or padded-token compute; that is a separate
   perf / host-scheduling topic.
+- Direct-input baseline nuance: the 20-prompt gate is bit-identical to the
+  unpatched eager baseline, but the direct-shape scan found 1-bf16-ulp level
+  baseline shifts for 4/52 direct cases (`M=64` at K=4096: 31/131072
+  elements; `M=60` at K=8192: 8/61440, 19/122880, 36/245760 elements; all
+  other direct shapes including `M=60, K=4096` are bit-identical). No
+  `K>=8192` unquantized GEMM exists in the measured Qwen4-35B-A3B-w4a8 graph.
 
 ### Evidence
 
@@ -80,6 +88,43 @@ above and is attributed to environment differences. TTFT P50 swung by
 stayed within T; the patched window does not touch prefill shapes with
 M > 64, so these swings are treated as timing/queueing noise and are not
 used as a claim.
+
+### Supplement: coverage map, runtime hit inventory and operator cost (2026-12-26)
+
+Same 910B2 instance (CANN 9.3.0.P257, torch_npu 2.10.0.post7); raw data under
+`evidence/v1_narrow/supplement_20261226/` (`REPORT.md`):
+
+- **Coverage map (52 cases, same inputs as the kernel scan)**: unpatched
+  28/52 non-invariant -> patched 7/52 non-invariant (21 fixed); residual 7
+  are the `m_small >= 96` cases above, unchanged. K=1024/2048 and M<=8
+  untouched.
+- **Direct-input drift**: 4/52 cases change by 1 bf16 ulp as detailed above;
+  gate remains `daf0f1e2...` (20/20).
+- **Runtime hit inventory** (instrumented diagnostic copy of the patch; NOT
+  part of the patch; 20-prompt gate + 3 short bench cells): 31,240
+  `unquantized_gemm` calls, 1,838 hit the window (5.88%). The only modified
+  shape is `(K=4096, N=2048)` (`linear_attn.out_proj`, weight [2048,4096]);
+  hits occur only at capture-bucket M in
+  {10,12,14,16,20,24,28,32,40,48,56,64}; bucket M<=8, M>=72 and all
+  large-prefill shapes bypass. The model has no `K>=8192` unquantized GEMM.
+- **Isolated operator cost** (bf16, K=4096, N=2048, custom-op path, median
+  of 3x30 NPU events): inside the window 2.06x at M=32/64 (one full 32-row
+  chunk, +161 us) and 2.67-2.77x at other M in 9..63 (two chunks with
+  zero-padded tail, +253-267 us); outside the window 1.03-1.11x (measurement
+  noise only).
+- **Short-window end-to-end ABBA** (`FULL_AND_PIECEWISE`, S1=orig, S2=V1,
+  S3=V1, S4=orig; each service independent cold start ~6m25s; 2 reps/cell):
+  - `c1_l60` (in 60/out 64, 24 prompts, concurrency 1): throughput +1.59%,
+    TTFT P50 -1.54%, TPOT P50 -1.60%
+  - `c8_l60` (in 60/out 64, 24 prompts, concurrency 8): throughput +0.08%,
+    TTFT P50 -0.85%, TPOT P50 +2.82%
+  - `c32_l1024` (in 1024/out 32, 32 prompts, concurrency 32): throughput
+    -0.24%, TTFT P50 -0.04%, TPOT P50 -0.42%
+  - Same-batch A/A self-contrasts across cells reach 3.88% on throughput and
+    6.35% on TPOT P50, so all V1-vs-orig deltas are within observed A/A
+    noise -> no proven gain, no proven regression. `c8_l60` TPOT P50 +2.82%
+    exceeds the 2.34% pre-registered T but stays within this batch's A/A
+    spread and overlapping run ranges; registered as unconfirmed / noise.
 
 ### Known trade-offs and rejected alternatives
 
@@ -117,9 +162,11 @@ used as a claim.
 
 Yes — for Ascend `unquantized_gemm` with `K >= 4096` and `8 < M <= 64`, the
 output uses a fixed 32-row chunk reduction order. The 20-prompt gate is
-bit-identical to the historical eager baseline (`daf0f1e2...`), and the
-32-row chunk scan was bit-identical to direct eager GEMM for covered shapes.
-Other shapes are untouched. No CLI or config schema change.
+bit-identical to the historical eager baseline (`daf0f1e2...`), and all 21
+fixed scan cases are bit-identical across padded/unpadded shapes. A 4/52
+direct-shape subset (`M=64` or `K>=8192`) shifts by 1 bf16 ulp relative to
+unpatched eager; no such shape appears in the measured Qwen4 graph. Other
+shapes are untouched. No CLI or config schema change.
 
 ### How was this patch tested?
 
@@ -133,6 +180,9 @@ Other shapes are untouched. No CLI or config schema change.
   (`--noconftest` only because the cloud image has an older vllm than latest
   main's conftest; full conftest is expected on matched CI runners.)
 - 20-prompt e2e gate and 4x4 ABBA numbers as above.
+- Supplement: 52-case before/after scan, runtime hit inventory, isolated
+  operator timing, and short-window ABBA; raw data under
+  `evidence/v1_narrow/supplement_20261226/`.
 - Raw evidence archive: `evidence/v1_narrow/` in
   `dtn-dtn/ascend-contrib` contribution directory.
 
@@ -142,6 +192,7 @@ Other shapes are untouched. No CLI or config schema change.
 - [x] NPU unit tests (23 passed)
 - [x] End-to-end correctness gate, zero baseline shift
 - [x] Same-instance 4x4 ABBA performance check, no proven regression
+- [x] Supplement: 52-case coverage map, hit inventory, operator cost, short-window ABBA
 - [x] Trade-offs and coverage boundary disclosed
 - [ ] Full matched-stack CI with conftest (maintainer CI)
 ```

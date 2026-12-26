@@ -1,0 +1,25 @@
+short-window ABBA summary (orig s1+s4 4 runs vs V1 s2+s3 4 runs; 2 reps per service per cell)
+[c1_l60]
+  output_throughput  orig=51.8779 V1=52.7048 delta=+1.59% AA_orig=-0.08% AA_v1=+3.37%
+  mean_ttft_ms       orig=211.7326 V1=207.3107 delta=-2.09% AA_orig=-0.19% AA_v1=-2.59%
+  median_ttft_ms     orig=212.1954 V1=208.9371 delta=-1.54% AA_orig=+0.27% AA_v1=-2.85%
+  p99_ttft_ms        orig=222.5772 V1=212.7210 delta=-4.43% AA_orig=-2.44% AA_v1=-2.38%
+  mean_tpot_ms       orig=16.2121 V1=15.9797 delta=-1.43% AA_orig=+0.14% AA_v1=-3.40%
+  median_tpot_ms     orig=16.1951 V1=15.9354 delta=-1.60% AA_orig=+0.04% AA_v1=-3.21%
+  p99_tpot_ms        orig=19.1871 V1=18.9850 delta=-1.05% AA_orig=+0.87% AA_v1=-3.08%
+[c8_l60]
+  output_throughput  orig=203.0609 V1=203.2195 delta=+0.08% AA_orig=-0.47% AA_v1=+3.88%
+  mean_ttft_ms       orig=651.9985 V1=650.3062 delta=-0.26% AA_orig=-0.03% AA_v1=-7.90%
+  median_ttft_ms     orig=667.8897 V1=662.2393 delta=-0.85% AA_orig=-2.48% AA_v1=-8.08%
+  p99_ttft_ms        orig=933.4787 V1=920.2405 delta=-1.42% AA_orig=-8.54% AA_v1=-17.24%
+  mean_tpot_ms       orig=28.4631 V1=28.5508 delta=+0.31% AA_orig=+0.37% AA_v1=-2.18%
+  median_tpot_ms     orig=28.6178 V1=29.4248 delta=+2.82% AA_orig=-3.24% AA_v1=-0.44%
+  p99_tpot_ms        orig=42.7268 V1=42.2496 delta=-1.12% AA_orig=+10.62% AA_v1=+4.50%
+[c32_l1024]
+  output_throughput  orig=61.9085 V1=61.7593 delta=-0.24% AA_orig=+2.67% AA_v1=+3.59%
+  mean_ttft_ms       orig=8668.5847 V1=8670.2319 delta=+0.02% AA_orig=-2.27% AA_v1=-2.99%
+  median_ttft_ms     orig=8683.0110 V1=8679.7477 delta=-0.04% AA_orig=-2.16% AA_v1=-2.83%
+  p99_ttft_ms        orig=15903.6326 V1=15922.2593 delta=+0.12% AA_orig=-2.59% AA_v1=-3.15%
+  mean_tpot_ms       orig=173.3116 V1=172.5099 delta=-0.46% AA_orig=-4.03% AA_v1=-3.22%
+  median_tpot_ms     orig=205.9863 V1=205.1308 delta=-0.42% AA_orig=-6.35% AA_v1=-3.88%
+  p99_tpot_ms        orig=259.1673 V1=251.9407 delta=-2.79% AA_orig=-5.01% AA_v1=-7.38%
