@@ -18,15 +18,22 @@ K=3584) and also occurs in fp16/fp32. See `evidence/cann_mechanism/`.
   `K>=4096 and 8<M<=64` is split into fixed 32-row chunks (tail zero-padded to
   32); decode (`M<=8`), `K<4096`, `M>64` keep the original path.
 - 23/23 NPU unit tests passed (`patches/test_linear_shape_invariance_narrow.py`);
-  gate 20/20 `daf0f1e2` in every run so far (14/14 cumulative, zero baseline
-  shift across independent cold starts; unpatched piecewise is 19/20
-  `c605497c`, g12 only); same-instance 4x4 ABBA
-  throughput -0.61%..+1.11%, TPOT P50 -0.97%..+2.12% -> within T
-  (2.51%/2.34%), no throughput claim and no proven regression.
-- Coverage boundary: `M>64` shapes (64->68, 96->100, 100->128, 127->128,
-  192->196, 256->260) remain non-invariant and are out of scope.
+  gate 20/20 `daf0f1e2` in every run so far (14/14 cumulative, gate-level zero
+  baseline shift across independent cold starts; unpatched piecewise is 19/20
+  `c605497c`, g12 only); same-instance 4x4 ABBA throughput -0.61%..+1.11%,
+  TPOT P50 -0.97%..+2.12% -> within T (2.51%/2.34%), no throughput claim and
+  no proven regression.
+- Coverage boundary (2026-12-26 supplement): 52-case before/after scan
+  28/52 -> 7/52 non-invariant (21 fixed); residual 7 all `m_small>=96`
+  (96->100, 100->128, 127->128, 127->131, 128->132, 192->196, 256->260),
+  diff unchanged; 64->68 is fixed. Direct-input baseline shift in 4/52 cases
+  (M=64 or K=8192, 1 bf16 ulp); gate unaffected.
+- Runtime hit inventory (`FULL_AND_PIECEWISE`, instrumented diagnostic):
+  only `(K=4096,N=2048)` `linear_attn.out_proj` hits the window, 5.88% of
+  `unquantized_gemm` calls, capture buckets M=10..64 only; op cost inside
+  window +160~267 us (2.06~2.77x); short-window ABBA 3 cells within A/A noise.
 - PR body: `patches/PR_description_line_b_narrow_fix.md`; evidence:
-  `evidence/v1_narrow/`.
+  `evidence/v1_narrow/` and `evidence/v1_narrow/supplement_20261226/`.
 
 **Config-layer alternative (separate PR, preserves historical outputs):**
 - `patches/0001-qwen4-default-full-decode-only.patch` — default
