@@ -1,5 +1,7 @@
 # 线 B-V1：窄化形状不变性 fix PR 文案（可提交稿）
 
+> 已发布：https://github.com/vllm-project/vllm-ascend/pull/28753 （2026-12-26T12:54:12Z，open；base `main@2442c419`；2 commits；3 files +114/−1；`release_notes/fragments/28753.yaml`）。
+
 > 目标仓库：`vllm-project/vllm-ascend`；关联：线 B 根因 issue（`../repro/issue_body.md`）、#27839。
 > 补丁：`0002-narrow-ascend-shape-invariant-gemm.patch`（仅改 `vllm_ascend/ops/linear.py`；应用后 SHA-256 `e2f23c3d3bb925dafa75709d1cd8136f1a496e1af4efdad114af5a4eed3be4e8`）。
 > 单测：`test_linear_shape_invariance_narrow.py`（Ascend 910B2 NPU，**23 passed**）。
@@ -138,8 +140,11 @@ Same 910B2 instance (CANN 9.3.0.P257, torch_npu 2.10.0.post7); raw data under
 2. **Alternative config-layer fix**: defaulting Qwen4Exp to `FULL_DECODE_ONLY`
    on Ascend avoids padded piecewise prefill entirely, preserves the
    historical baseline, and showed 3/4 cell throughput gains in our 12-24
-   matrix; it is filed as a separate config-layer PR. This PR is for users who
-   keep `FULL_AND_PIECEWISE` enabled.
+   matrix. A narrower version of that direction is already proposed in #28388
+   (A2 BF16 TP2 QSA + LoRA/MTP scope). This PR does not touch compilation
+   modes or defaults and is for configurations that explicitly keep
+   `FULL_AND_PIECEWISE` enabled; if maintainers prefer solving this at the
+   config layer, this PR can be dropped in favor of that route.
 3. **Hard-coded window**: `4096 / 64 / 32` are derived from the measured
    Qwen4-35B-A3B-w4a8 910B2 scan and are not a general shape-invariance fix.
    If maintainers prefer, we can gate it behind an env/config knob; defaulting
@@ -150,13 +155,15 @@ Same 910B2 instance (CANN 9.3.0.P257, torch_npu 2.10.0.post7); raw data under
 - #27839: user-visible Qwen4Exp default-path failures; this PR only addresses
   the measured BF16 GEMM shape non-invariance behind the token divergence and
   does not claim to isolate the exact NaN / address-error path.
-- Separate root-cause issue (posted before this PR): minimal M=60 -> 64 repro,
-  52-case scan, msprof kernel-binary evidence, K threshold and fp32 check.
+- #28681 (root-cause issue filed before this PR): minimal M=60 -> 64 repro,
+  52-case scan, msprof kernel-binary evidence, K threshold and fp32 check;
+  the evidence archive is linked there.
 - #26956: batch-invariance family (`VLLM_BATCH_INVARIANT=1` opt-in) — same
   family of shape/batch non-invariance, does not cover this default-path
   `unquantized_gemm` padding divergence.
 - #28388: narrower A2 BF16 TP2 QSA + LoRA/MTP config-layer default; orthogonal
-  and preserves the numerical baseline.
+  to this PR (it changes mode selection, this changes one operator's shape
+  handling) and both preserve the numerical baseline.
 
 ### Does this PR introduce any user-facing change?
 
@@ -170,10 +177,11 @@ shapes are untouched. No CLI or config schema change.
 
 ### How was this patch tested?
 
-- `git apply --check` clean against vllm-ascend `f76408ca` (repro) and latest
-  `main` `54597531`.
+- `git apply --check` clean against vllm-ascend `f76408ca` (repro),
+  `54597531`, and the current `main` head `2442c419` (context rebased only;
+  the `unquantized_gemm` body is unchanged).
 - NPU unit tests: `pytest -q --noconftest -p no:cacheprovider
-  tests/ut/test_linear_shape_invariance_narrow.py`: **23 passed** on Ascend
+  tests/ut/ops/test_linear_shape_invariance_narrow.py`: **23 passed** on Ascend
   910B2 (CANN 9.3.0.P257, torch_npu 2.10.0.post7). Covers the 60->64 prefix for
   bf16/fp16, covered boundary cases, decode bypass (`M<=8` equals `F.linear`),
   uncovered shapes keep the original path, and output shape/dtype.
@@ -199,14 +207,15 @@ shapes are untouched. No CLI or config schema change.
 
 ---
 
-## 提交前检查
+## 发布记录（2026-12-26）
 
-- [ ] 用本人账号先发线 B 根因 issue（`../repro/issue_body.md`），记录 issue 号并回填本 PR 正文的
-      "Relation to other issues / PRs"；
-- [ ] 从 `vllm-project/vllm-ascend` 最新 `main` 建 fork 分支，应用
-      `0002-narrow-ascend-shape-invariant-gemm.patch`，把
-      `test_linear_shape_invariance_narrow.py` 拷到 `tests/ut/`；
-- [ ] 在匹配版本 CI 环境跑完整 `pytest`（含 conftest）；
-- [ ] 实查 #28388 与 #27839 最新状态，按 `UPSTREAM_POSTING_CHECKLIST.md` 决策树执行；
-- [ ] `git commit -s`（DCO 签署，不要手写 `Signed-off-by`）；
-- [ ] 开 PR 后把 PR 号回填 `meta.yaml`、`UPSTREAM_POSTING_CHECKLIST.md` 并重更新 `SHA256SUMS.txt`。
+- PR：https://github.com/vllm-project/vllm-ascend/pull/28753
+  （`dtn-dtn`，2026-12-26T12:54:12Z / 20:54:12 CST，open，非 draft；
+  head `dtn-dtn:fix/qwen4-narrow-unquantized-gemm`，base `main@2442c419`）
+- commits：`3051d06`（补丁 + 23 UT）→ `e3bafc7`（`release_notes/fragments/28753.yaml`），均 `git commit -s` DCO 签名
+- 改动：3 files，+114/−1（`vllm_ascend/ops/linear.py` +32/−1、
+  `tests/ut/ops/test_linear_shape_invariance_narrow.py` +78、
+  `release_notes/fragments/28753.yaml` +4）
+- 已核对：原补丁对最新 `main@2442c419` `git apply --check` 干净；PR 文件清单与预期一致；
+  NPU 侧 23/23 UT 与 gate 证据来自 910B2（`f76408ca` / `54597531`），匹配版本 CI 由维护者触发。
+- 后续：只低成本跟进维护者 review 意见，不新增云上实验。

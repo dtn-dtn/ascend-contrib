@@ -13,7 +13,8 @@ binaries per M bucket (M=60 -> `..._98513`, M=64 -> `..._99025`), changing the
 K reduction order; divergence needs long K (K<=3072 zero, first non-zero at
 K=3584) and also occurs in fp16/fp32. See `evidence/cann_mechanism/`.
 
-**Proposed upstream PR (narrow, ready):**
+**Upstream PR (submitted):** https://github.com/vllm-project/vllm-ascend/pull/28753
+(2026-12-26T12:54:12Z, open; base `main@2442c419`)
 - `patches/0002-narrow-ascend-shape-invariant-gemm.patch` — only
   `K>=4096 and 8<M<=64` is split into fixed 32-row chunks (tail zero-padded to
   32); decode (`M<=8`), `K<4096`, `M>64` keep the original path.
@@ -35,7 +36,7 @@ K=3584) and also occurs in fp16/fp32. See `evidence/cann_mechanism/`.
 - PR body: `patches/PR_description_line_b_narrow_fix.md`; evidence:
   `evidence/v1_narrow/` and `evidence/v1_narrow/supplement_20261226/`.
 
-**Config-layer alternative (separate PR, preserves historical outputs):**
+**Config-layer alternative (not filed separately; overlaps with #28388):**
 - `patches/0001-qwen4-default-full-decode-only.patch` — default
   `FULL_DECODE_ONLY` for Qwen4Exp with explicit
   `additional_config.enable_qwen4_piecewise_cudagraph=true` opt-in; 7/7 UT

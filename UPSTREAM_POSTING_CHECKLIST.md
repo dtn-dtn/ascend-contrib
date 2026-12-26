@@ -40,8 +40,13 @@
   隔离、不把有限 BF16 漂移等同于 #27839 的 NaN/地址错误唯一根因。
 - [x] 已回填 issue 号 #28681 到本文件和 `meta.yaml` 的 `upstream.issues`（并更新 `status: posted`）
 
-## Step 2b — 线 B-V1 算子层窄化 fix PR（推荐；框架侧、保留图模式）
+## Step 2b — 线 B-V1 算子层窄化 fix PR（**已完成**；框架侧、保留图模式）
 
+- 已发布：https://github.com/vllm-project/vllm-ascend/pull/28753
+  （`dtn-dtn`，2026-12-26T12:54:12Z / 20:54:12 CST，open，非 draft；base `main@2442c419`，
+  head `fix/qwen4-narrow-unquantized-gemm`；2 commits：补丁+23 UT、release note
+  `release_notes/fragments/28753.yaml`；3 files +114/−1；正文为发布版，见
+  `.../patches/PR_description_line_b_narrow_fix.md`）
 - 补丁：`.../patches/0002-narrow-ascend-shape-invariant-gemm.patch`（仅 `K>=4096 and 8<M<=64`）
 - 单测：`.../patches/test_linear_shape_invariance_narrow.py`（**23/23 NPU 通过**，910B2）
 - 文案：`.../patches/PR_description_line_b_narrow_fix.md`
@@ -59,7 +64,8 @@
   3 cell ABBA 全部在 A/A 噪声内。
 - 发布前检查：确认 `#28681` 已写入 PR 正文；关注维护者对硬编码窗口的接受度
   （必要时改为 env/config 开关）。
-- 建议与线 A 分两个 PR 提交，本 PR 关联 #28681 与 #27839。
+- 已关联 #28681 与 #27839（正文 Relation 节）；线 A 配置 PR 未单独开（#28388 已 ready for
+  review 且方向重叠，按认领评论口径不重复提；如维护者要求再补）。
 
 ### 附：线 B 全量 chunk32（**已判负，不要作为默认 PR 提交**）
 

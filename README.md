@@ -26,7 +26,7 @@ upstream open-source repositories.
 <!-- MATRIX:START -->
 | Framework | Model | Hardware | Topic | Kind | Status | Title | Path |
 |---|---|---|---|---|---|---|---|
-| vllm-ascend | qwen4-35b-a3b-w4a8 | ascend-910b2-a2 | cudagraph, shape-invariance, gemm | fix | drafted | Ascend unquantized_gemm shape non-invariance under FULL_AND_PIECEWISE prefill padding | `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance` |
+| vllm-ascend | qwen4-35b-a3b-w4a8 | ascend-910b2-a2 | cudagraph, shape-invariance, gemm | fix | under-review | Ascend unquantized_gemm shape non-invariance under FULL_AND_PIECEWISE prefill padding | `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance` |
 <!-- MATRIX:END -->
 
 ## 目录结构
