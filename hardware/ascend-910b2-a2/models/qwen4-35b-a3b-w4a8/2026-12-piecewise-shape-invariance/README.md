@@ -3,31 +3,51 @@
 [测] `FULL_AND_PIECEWISE` pads a 60-token prefill to capture size 64; Ascend
 `torch.ops.vllm.unquantized_gemm` is not shape-invariant between M=60 and M=64
 (layer0 `linear_attn.out_proj`: 28/122880 elements, 22 rows, max abs diff
-0.0078125 in full-model probes; same 28/122880 in the isolated repro, CPU 0 diff).
-Drift propagates through 40 layers and flips decode step-11 token `328 -> 1558`.
+0.0078125 in full-model probes; same 28/122880 in the isolated repro, CPU 0
+diff). Drift propagates through 40 layers and flips decode step-11 token
+`328 -> 1558`.
 
-Two independent positive fixes (both verified on Ascend 910B2; both patches
-apply cleanly to latest upstream `main` `54597531`):
-- **Line A (config-layer default, preserves historical outputs)** —
-  `patches/0001-qwen4-default-full-decode-only.patch`: default `FULL_DECODE_ONLY`
-  for Qwen4Exp with `additional_config.enable_qwen4_piecewise_cudagraph=true`
-  opt-in; 7/7 unit tests passed; e2e gate `daf0f1e2...` (20/20).
-- **Line B (framework-side shape-invariance fix, keeps graphs enabled)** —
-  `patches/0001-ascend-shape-invariant-unquantized-gemm.patch`: fixed 32-row
-  chunks with tail zero-pad in `unquantized_gemm`, M<=8 decode bypass; 18/18
-  NPU unit tests passed; 52/52 operator cases shape-invariant and eager-identical;
-  patched eager == patched `FULL_AND_PIECEWISE` gate `c5369cd9...` (20/20).
-  Trade-offs disclosed in `evidence/fix_proto/REPORT.md`.
-  `repro/` + `evidence/kernel_scan/` hold the minimal repro, 52-case boundary
-  scan and root-cause issue body.
+Operator-level localisation (910B2): `msprof --task-time=l0 --aicore-shape=on`
+shows `aclnnMatmul_MatMulCommon_MatMulV2` picks different AICore kernel
+binaries per M bucket (M=60 -> `..._98513`, M=64 -> `..._99025`), changing the
+K reduction order; divergence needs long K (K<=3072 zero, first non-zero at
+K=3584) and also occurs in fp16/fp32. See `evidence/cann_mechanism/`.
 
-Suggested upstream order: post Line B issue first (timestamped root-cause record),
-then open Line B fix PR and Line A config PR separately. See
-`UPSTREAM_POSTING_CHECKLIST.md` and `patches/PR_description_line_b_fix.md`.
+**Proposed upstream PR (narrow, ready):**
+- `patches/0002-narrow-ascend-shape-invariant-gemm.patch` — only
+  `K>=4096 and 8<M<=64` is split into fixed 32-row chunks (tail zero-padded to
+  32); decode (`M<=8`), `K<4096`, `M>64` keep the original path.
+- 23/23 NPU unit tests passed (`patches/test_linear_shape_invariance_narrow.py`);
+  gate 20/20 `daf0f1e2` in every run so far (14/14 cumulative, zero baseline
+  shift across independent cold starts; unpatched piecewise is 19/20
+  `c605497c`, g12 only); same-instance 4x4 ABBA
+  throughput -0.61%..+1.11%, TPOT P50 -0.97%..+2.12% -> within T
+  (2.51%/2.34%), no throughput claim and no proven regression.
+- Coverage boundary: `M>64` shapes (64->68, 96->100, 100->128, 127->128,
+  192->196, 256->260) remain non-invariant and are out of scope.
+- PR body: `patches/PR_description_line_b_narrow_fix.md`; evidence:
+  `evidence/v1_narrow/`.
 
-Scope boundary: the observed divergence is attributed to the Ascend BF16 GEMM
-M-dependent numerical path; internal CANN kernel/tiling details and MoE grouped
-GEMM isolation remain unconfirmed. Neither line claims to isolate the exact
-NaN / QSA crash path from #27839, and Line B makes no throughput claim until
-end-to-end ABBA is measured. Upstream overlap (#28388) and the collaboration
+**Config-layer alternative (separate PR, preserves historical outputs):**
+- `patches/0001-qwen4-default-full-decode-only.patch` — default
+  `FULL_DECODE_ONLY` for Qwen4Exp with explicit
+  `additional_config.enable_qwen4_piecewise_cudagraph=true` opt-in; 7/7 UT
+  passed; gate 20/20 `daf0f1e2` across the 12-24 matrix; 12-24 mode comparison
+  3/4 cells throughput +3.89~4.27%, TPOT P50 -4.93~-5.55%, 4th cell in band.
+  PR body: `patches/PR_description_and_claim_comment.md`.
+
+**Rejected (kept for root-cause closure only):**
+- `patches/0001-ascend-shape-invariant-unquantized-gemm.patch` — full-M
+  (all M>8) chunk32: 52/52 operator invariant, 18/18 UT, gate 20/20
+  (`c5369cd9...`), but end-to-end ABBA throughput -62.0%..-71.8% and 4/20
+  prompt baseline shift -> not proposed as a default PR.
+
+Root-cause issue body: `repro/issue_body.md`. Minimal M=60 vs 64 repro:
+`repro/`. Posting order in `UPSTREAM_POSTING_CHECKLIST.md`.
+
+Scope boundary: the observed divergence is attributed to the Ascend GEMM
+M-dependent numerical path (kernel binary switch + long-K reduction order;
+CANN internal tiling field values not parsed from plog); MoE grouped GEMM
+isolation remains unconfirmed; neither line claims to isolate the exact
+NaN / QSA crash path from #27839. Upstream overlap (#28388) and collaboration
 decision are tracked in `UPSTREAM_POSTING_CHECKLIST.md`.

@@ -28,3 +28,21 @@ Line B: git apply --check clean; pytest -q --noconftest -p no:cacheprovider
 Note: --noconftest bypasses the host conftest's worker patches, which require a
 newer vllm than the one installed on this cloud image; full CI conftest is
 expected on matched-stack runners.
+
+Line B narrow (V1) verification [measured]
+==========================================
+Target: vllm-ascend @ f76408ca5744871adfe43a15a31a458d973b45fd,
+        vllm 62d4bc3c, CANN 9.3.0.P257, torch_npu 2.10.0.post7, Ascend 910B2
+Patch:  patches/0002-narrow-ascend-shape-invariant-gemm.patch
+        (patched vllm_ascend/ops/linear.py SHA-256 e2f23c3d...be4e8;
+         original de2feaec...3208)
+1. git apply --check : clean; git apply : ok
+2. pytest -q --noconftest -p no:cacheprovider test_linear_shape_invariance_narrow.py
+   -> 23 passed (19.64s)
+3. git checkout -- vllm_ascend/ops/linear.py -> SHA de2feaec...3208 restored
+4. End-to-end gate: 20/20 daf0f1e2864b... (FULL_AND_PIECEWISE and eager),
+   zero baseline shift; unpatched FULL_AND_PIECEWISE 19/20 c605497c (g12 only)
+5. Same-instance 4x4 ABBA (4 cells, 4 rounds orig vs 4 rounds V1):
+   throughput delta -0.61%..+1.11%; TPOT P50 delta -0.97%..+2.12%;
+   T 2.51%/2.34%; measured A/A envelope 1.55%/1.66% -> within T, no claim
+Raw run log: evidence/v1_narrow/v1_ut_result_20261226.txt

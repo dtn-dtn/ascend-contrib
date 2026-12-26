@@ -1,0 +1,84 @@
+=== raw runs ===
+s1 c32_l1024  r1 thr= 215.539 tpot= 133.245 ttft=  1621.38 p99ttft=  15902.70 mtp= 40.86
+s1 c32_l1024  r2 thr= 216.937 tpot= 131.765 ttft=  1662.91 p99ttft=  15852.27 mtp= 41.54
+s1 c32_l2048  r1 thr= 120.767 tpot= 229.716 ttft=  4190.31 p99ttft=  31354.53 mtp= 40.88
+s1 c32_l2048  r2 thr= 118.903 tpot= 233.072 ttft=  4278.48 p99ttft=  31417.80 mtp= 40.67
+s1 c8_l1024   r1 thr= 164.839 tpot=  43.406 ttft=   597.37 p99ttft=   3217.62 mtp= 41.07
+s1 c8_l1024   r2 thr= 162.814 tpot=  42.692 ttft=  1008.67 p99ttft=   3245.72 mtp= 40.94
+s1 c8_l2048   r1 thr=  99.750 tpot=  69.311 ttft=  1578.28 p99ttft=   5586.84 mtp= 40.64
+s1 c8_l2048   r2 thr=  99.547 tpot=  68.945 ttft=  1610.39 p99ttft=   5715.17 mtp= 40.80
+s2 c32_l1024  r1 thr= 221.706 tpot= 128.973 ttft=  2047.52 p99ttft=  15532.72 mtp= 40.99
+s2 c32_l1024  r2 thr= 217.134 tpot= 132.798 ttft=  1611.78 p99ttft=  15800.73 mtp= 41.17
+s2 c32_l2048  r1 thr= 122.591 tpot= 228.508 ttft=  4130.23 p99ttft=  29560.58 mtp= 40.41
+s2 c32_l2048  r2 thr= 120.085 tpot= 231.537 ttft=  4254.39 p99ttft=  30297.90 mtp= 40.81
+s2 c8_l1024   r1 thr= 164.607 tpot=  43.396 ttft=   597.06 p99ttft=   3270.84 mtp= 41.02
+s2 c8_l1024   r2 thr= 164.052 tpot=  43.274 ttft=   602.89 p99ttft=   3217.48 mtp= 40.64
+s2 c8_l2048   r1 thr=  98.744 tpot=  70.738 ttft=  1165.37 p99ttft=   5760.91 mtp= 40.59
+s2 c8_l2048   r2 thr=  99.401 tpot=  71.079 ttft=  1162.33 p99ttft=   5068.98 mtp= 41.06
+s3 c32_l1024  r1 thr= 217.924 tpot= 132.396 ttft=  1633.73 p99ttft=  15770.54 mtp= 41.02
+s3 c32_l1024  r2 thr= 218.897 tpot= 131.934 ttft=  2059.22 p99ttft=  15606.08 mtp= 41.88
+s3 c32_l2048  r1 thr= 120.730 tpot= 231.565 ttft=  3725.06 p99ttft=  30909.34 mtp= 40.75
+s3 c32_l2048  r2 thr= 121.682 tpot= 228.538 ttft=  4144.10 p99ttft=  30673.43 mtp= 41.00
+s3 c8_l1024   r1 thr= 165.955 tpot=  43.201 ttft=   594.14 p99ttft=   3178.89 mtp= 41.09
+s3 c8_l1024   r2 thr= 166.321 tpot=  42.749 ttft=   598.51 p99ttft=   3185.70 mtp= 41.05
+s3 c8_l2048   r1 thr= 100.589 tpot=  69.633 ttft=  1147.50 p99ttft=   5627.63 mtp= 40.95
+s3 c8_l2048   r2 thr= 100.500 tpot=  69.825 ttft=  1149.20 p99ttft=   5515.00 mtp= 40.70
+s4 c32_l1024  r1 thr= 218.873 tpot= 132.209 ttft=  1612.49 p99ttft=  15604.24 mtp= 41.33
+s4 c32_l1024  r2 thr= 219.031 tpot= 130.563 ttft=  1608.02 p99ttft=  15361.28 mtp= 41.27
+s4 c32_l2048  r1 thr= 119.857 tpot= 233.521 ttft=  3739.97 p99ttft=  31082.88 mtp= 40.56
+s4 c32_l2048  r2 thr= 120.258 tpot= 232.830 ttft=  3764.85 p99ttft=  29883.65 mtp= 40.75
+s4 c8_l1024   r1 thr= 164.502 tpot=  43.138 ttft=   607.79 p99ttft=   3133.67 mtp= 40.64
+s4 c8_l1024   r2 thr= 165.697 tpot=  43.096 ttft=   598.25 p99ttft=   3179.93 mtp= 41.26
+s4 c8_l2048   r1 thr= 101.713 tpot=  67.560 ttft=  1568.43 p99ttft=   5077.35 mtp= 41.11
+s4 c8_l2048   r2 thr= 100.672 tpot=  69.610 ttft=  1310.72 p99ttft=   5081.23 mtp= 40.90
+
+=== V1 vs orig (same-instance ABBA: orig=s1+s4, v1=s2+s3) ===
+cell      metric                  orig        v1   delta%     T%  verdict
+c32_l1024 output_throughput    217.595   218.915    +0.61   2.51  IN
+c32_l1024 median_tpot_ms       131.945   131.525    -0.32   2.34  IN
+c32_l1024 median_ttft_ms      1626.200  1838.061   +13.03   8.12  WORSE
+c32_l1024 p99_ttft_ms        15680.121 15677.519    -0.02  24.11  IN
+c32_l2048 output_throughput    119.946   121.272    +1.11   2.51  IN
+c32_l2048 median_tpot_ms       232.285   230.037    -0.97   2.34  IN
+c32_l2048 median_ttft_ms      3993.402  4063.445    +1.75   8.12  IN
+c32_l2048 p99_ttft_ms        30934.713 30360.313    -1.86  24.11  IN
+c8_l1024  output_throughput    164.463   165.234    +0.47   2.51  IN
+c8_l1024  median_tpot_ms        43.083    43.155    +0.17   2.34  IN
+c8_l1024  median_ttft_ms       703.019   598.152   -14.92   8.12  BETTER
+c8_l1024  p99_ttft_ms         3194.237  3213.228    +0.59  24.11  IN
+c8_l2048  output_throughput    100.420    99.808    -0.61   2.51  IN
+c8_l2048  median_tpot_ms        68.856    70.319    +2.12   2.34  IN
+c8_l2048  median_ttft_ms      1516.957  1156.101   -23.79   8.12  BETTER
+c8_l2048  p99_ttft_ms         5365.148  5493.128    +2.39  24.11  IN
+
+=== A/A checks (same mode across independent service starts) ===
+-- orig s1 vs s4 --
+  c32_l1024  output_throughput: +1.26%  median_tpot_ms: -0.84%
+  c32_l2048  output_throughput: +0.19%  median_tpot_ms: +0.77%
+  c8_l1024   output_throughput: +0.78%  median_tpot_ms: +0.16%
+  c8_l2048   output_throughput: +1.55%  median_tpot_ms: -0.79%
+-- v1 s2 vs s3 --
+  c32_l1024  output_throughput: -0.46%  median_tpot_ms: +0.98%
+  c32_l2048  output_throughput: -0.11%  median_tpot_ms: +0.01%
+  c8_l1024   output_throughput: +1.10%  median_tpot_ms: -0.83%
+  c8_l2048   output_throughput: +1.49%  median_tpot_ms: -1.66%
+
+=== within-service repeat spread (r1 vs r2) ===
+  s1 c32_l1024  thr r1=215.539 r2=216.937 diff=+0.65%
+  s1 c32_l2048  thr r1=120.767 r2=118.903 diff=-1.54%
+  s1 c8_l1024   thr r1=164.839 r2=162.814 diff=-1.23%
+  s1 c8_l2048   thr r1=99.750 r2=99.547 diff=-0.20%
+  s2 c32_l1024  thr r1=221.706 r2=217.134 diff=-2.06%
+  s2 c32_l2048  thr r1=122.591 r2=120.085 diff=-2.04%
+  s2 c8_l1024   thr r1=164.607 r2=164.052 diff=-0.34%
+  s2 c8_l2048   thr r1=98.744 r2=99.401 diff=+0.66%
+  s3 c32_l1024  thr r1=217.924 r2=218.897 diff=+0.45%
+  s3 c32_l2048  thr r1=120.730 r2=121.682 diff=+0.79%
+  s3 c8_l1024   thr r1=165.955 r2=166.321 diff=+0.22%
+  s3 c8_l2048   thr r1=100.589 r2=100.500 diff=-0.09%
+  s4 c32_l1024  thr r1=218.873 r2=219.031 diff=+0.07%
+  s4 c32_l2048  thr r1=119.857 r2=120.258 diff=+0.33%
+  s4 c8_l1024   thr r1=164.502 r2=165.697 diff=+0.73%
+  s4 c8_l2048   thr r1=101.713 r2=100.672 diff=-1.02%
+
+WROTE abba_summary.json

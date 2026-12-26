@@ -1,0 +1,368 @@
+de2feaec137a49c38757138ca6fa5dfaf79ecf380911a73dd7e2ffb548713208  vllm_ascend/ops/linear.py
+?? runtime/
+APPLY_RC=0
+e2f23c3d3bb925dafa75709d1cd8136f1a496e1af4efdad114af5a4eed3be4e8  vllm_ascend/ops/linear.py
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+../../usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13
+  /usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+
+../../usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35
+  /usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+
+../../usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49
+  /usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 3 warnings in 19.64s
+PYTEST_RC=0
+de2feaec137a49c38757138ca6fa5dfaf79ecf380911a73dd7e2ffb548713208  vllm_ascend/ops/linear.py
+
+---STDERR---
++ source /data/env.sh
+++ export PATH=/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ PATH=/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ '[' -f /usr/local/Ascend/ascend-toolkit/set_env.sh ']'
+++ . /usr/local/Ascend/ascend-toolkit/set_env.sh
++++ case "$-" in
++++ __setenv_errexit_was_set=n
++++ set -e
++++ setenv_main
++++ local version_dirpath install_dirpath my_ld_library_path my_path driver_install_path_param dep_hal_path
++++ local dep_hal_name=libascend_hal.so
++++ local dep_info_file=/etc/ascend_install.info
++++ local is_install_driver=n
++++ local architecture remove_regex
++++ version_dirpath=/usr/local/Ascend/cann-9.3.0.P257
+++++ dirname /usr/local/Ascend/cann-9.3.0.P257
++++ install_dirpath=/usr/local/Ascend
++++ remove_regex='^/usr/local/Ascend/cann[/_-]'
++++ remove_env PATH '^/usr/local/Ascend/cann[/_-]'
++++ local name=PATH
++++ local 'regex=^/usr/local/Ascend/cann[/_-]'
+++++ eval echo '${PATH:-}'
++++++ echo /usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ local env_value=/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ read -r PATH
+++++ echo /usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++++ tr : '\n'
+++++ grep -v -E '^/usr/local/Ascend/cann[/_-]'
+++++ tr '\n' :
+++++ sed 's/:$//'
++++ export PATH
++++ remove_env LD_LIBRARY_PATH '^/usr/local/Ascend/cann[/_-]'
++++ local name=LD_LIBRARY_PATH
++++ local 'regex=^/usr/local/Ascend/cann[/_-]'
+++++ eval echo '${LD_LIBRARY_PATH:-}'
++++++ echo
++++ local env_value=
++++ read -r LD_LIBRARY_PATH
+++++ echo ''
+++++ tr : '\n'
+++++ grep -v -E '^/usr/local/Ascend/cann[/_-]'
+++++ tr '\n' :
+++++ sed 's/:$//'
++++ export LD_LIBRARY_PATH
++++ remove_env PYTHONPATH '^/usr/local/Ascend/cann[/_-]'
++++ local name=PYTHONPATH
++++ local 'regex=^/usr/local/Ascend/cann[/_-]'
+++++ eval echo '${PYTHONPATH:-}'
++++++ echo
++++ local env_value=
++++ read -r PYTHONPATH
+++++ echo ''
+++++ tr : '\n'
+++++ grep -v -E '^/usr/local/Ascend/cann[/_-]'
+++++ tr '\n' :
+++++ sed 's/:$//'
++++ export PYTHONPATH
++++ my_ld_library_path=
++++ '[' '!' -z '' ']'
++++ '[' -f /etc/ascend_install.info ']'
++++ case ":$PATH:" in
++++ command -v ldconfig
++++ ldconfig -p
++++ grep -q -- libascend_hal.so
++++ command -v arch
+++++ arch
++++ architecture=aarch64
++++ prepend_env PATH /usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump
++++ local name=PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump
+++++ eval echo '${PATH:-}'
++++++ echo /usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ local env_value=/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ '[' /usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin = '' ']'
++++ read -r PATH
++++ export PATH
++++ prepend_env LD_LIBRARY_PATH /usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ local name=LD_LIBRARY_PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+++++ eval echo '${LD_LIBRARY_PATH:-}'
++++++ echo
++++ local env_value=
++++ '[' '' = '' ']'
++++ read -r LD_LIBRARY_PATH
++++ export LD_LIBRARY_PATH
++++ export PYTHONPATH=/usr/local/Ascend/cann-9.3.0.P257/python/site-packages:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe:
++++ PYTHONPATH=/usr/local/Ascend/cann-9.3.0.P257/python/site-packages:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe:
++++ '[' n = n ']'
++++ append_env LD_LIBRARY_PATH /usr/local/Ascend/cann-9.3.0.P257/devlib
++++ local name=LD_LIBRARY_PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/devlib
+++++ eval echo '${LD_LIBRARY_PATH:-}'
++++++ echo /usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ local env_value=/usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ '[' /usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver = '' ']'
++++ read -r LD_LIBRARY_PATH
++++ export LD_LIBRARY_PATH
++++ export ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.3.0.P257/opp
++++ ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.3.0.P257/opp
++++ export ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.3.0.P257
++++ ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.3.0.P257
++++ export TOOLCHAIN_HOME=/usr/local/Ascend/cann-9.3.0.P257/toolkit
++++ TOOLCHAIN_HOME=/usr/local/Ascend/cann-9.3.0.P257/toolkit
++++ export ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.3.0.P257
++++ ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.3.0.P257
++++ export ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.3.0.P257
++++ ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.3.0.P257
++++ prepend_env CMAKE_PREFIX_PATH /usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
++++ local name=CMAKE_PREFIX_PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
+++++ eval echo '${CMAKE_PREFIX_PATH:-}'
++++++ echo
++++ local env_value=
++++ '[' '' = '' ']'
++++ read -r CMAKE_PREFIX_PATH
++++ export CMAKE_PREFIX_PATH
++++ prepend_env CMAKE_PREFIX_PATH /usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake
++++ local name=CMAKE_PREFIX_PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake
+++++ eval echo '${CMAKE_PREFIX_PATH:-}'
++++++ echo /usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
++++ local env_value=/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
++++ '[' /usr/local/Ascend/cann-9.3.0.P257/lib64/cmake = '' ']'
++++ read -r CMAKE_PREFIX_PATH
++++ export CMAKE_PREFIX_PATH
++++ '[' n = n ']'
++++ set +e
++++ unset __setenv_errexit_was_set
+++ '[' -f /usr/local/Ascend/cann-9.3.0.P257/set_env.sh ']'
+++ . /usr/local/Ascend/cann-9.3.0.P257/set_env.sh
++++ case "$-" in
++++ __setenv_errexit_was_set=n
++++ set -e
++++ setenv_main
++++ local version_dirpath install_dirpath my_ld_library_path my_path driver_install_path_param dep_hal_path
++++ local dep_hal_name=libascend_hal.so
++++ local dep_info_file=/etc/ascend_install.info
++++ local is_install_driver=n
++++ local architecture remove_regex
++++ version_dirpath=/usr/local/Ascend/cann-9.3.0.P257
+++++ dirname /usr/local/Ascend/cann-9.3.0.P257
++++ install_dirpath=/usr/local/Ascend
++++ remove_regex='^/usr/local/Ascend/cann[/_-]'
++++ remove_env PATH '^/usr/local/Ascend/cann[/_-]'
++++ local name=PATH
++++ local 'regex=^/usr/local/Ascend/cann[/_-]'
+++++ eval echo '${PATH:-}'
++++++ echo /usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump:/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ local env_value=/usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump:/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ read -r PATH
+++++ echo /usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump:/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++++ tr : '\n'
+++++ grep -v -E '^/usr/local/Ascend/cann[/_-]'
+++++ tr '\n' :
+++++ sed 's/:$//'
++++ export PATH
++++ remove_env LD_LIBRARY_PATH '^/usr/local/Ascend/cann[/_-]'
++++ local name=LD_LIBRARY_PATH
++++ local 'regex=^/usr/local/Ascend/cann[/_-]'
+++++ eval echo '${LD_LIBRARY_PATH:-}'
++++++ echo /usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/cann-9.3.0.P257/devlib
++++ local env_value=/usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/cann-9.3.0.P257/devlib
++++ read -r LD_LIBRARY_PATH
+++++ echo /usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/cann-9.3.0.P257/devlib
+++++ tr : '\n'
+++++ grep -v -E '^/usr/local/Ascend/cann[/_-]'
+++++ tr '\n' :
+++++ sed 's/:$//'
++++ export LD_LIBRARY_PATH
++++ remove_env PYTHONPATH '^/usr/local/Ascend/cann[/_-]'
++++ local name=PYTHONPATH
++++ local 'regex=^/usr/local/Ascend/cann[/_-]'
+++++ eval echo '${PYTHONPATH:-}'
++++++ echo /usr/local/Ascend/cann-9.3.0.P257/python/site-packages:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe:
++++ local env_value=/usr/local/Ascend/cann-9.3.0.P257/python/site-packages:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe:
++++ read -r PYTHONPATH
+++++ echo /usr/local/Ascend/cann-9.3.0.P257/python/site-packages:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe:
+++++ tr : '\n'
+++++ grep -v -E '^/usr/local/Ascend/cann[/_-]'
+++++ tr '\n' :
+++++ sed 's/:$//'
++++ export PYTHONPATH
++++ my_ld_library_path=/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ '[' '!' -z /usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver ']'
+++++ echo /usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+++++ tr : ' '
++++ my_ld_library_path='/usr/local/Ascend/driver/lib64 /usr/local/Ascend/driver/lib64/common /usr/local/Ascend/driver/lib64/driver'
++++ for my_path in ${my_ld_library_path}
++++ echo /usr/local/Ascend/driver/lib64
++++ grep -q driver
++++ '[' -d /usr/local/Ascend/driver/lib64 ']'
+++++ find /usr/local/Ascend/driver/lib64 -name libascend_hal.so
++++ dep_hal_path=/usr/local/Ascend/driver/lib64/driver/libascend_hal.so
++++ '[' '!' -z /usr/local/Ascend/driver/lib64/driver/libascend_hal.so ']'
++++ is_install_driver=y
++++ for my_path in ${my_ld_library_path}
++++ echo /usr/local/Ascend/driver/lib64/common
++++ grep -q driver
++++ '[' -d /usr/local/Ascend/driver/lib64/common ']'
+++++ find /usr/local/Ascend/driver/lib64/common -name libascend_hal.so
++++ dep_hal_path=
++++ '[' '!' -z '' ']'
++++ for my_path in ${my_ld_library_path}
++++ echo /usr/local/Ascend/driver/lib64/driver
++++ grep -q driver
++++ '[' -d /usr/local/Ascend/driver/lib64/driver ']'
+++++ find /usr/local/Ascend/driver/lib64/driver -name libascend_hal.so
++++ dep_hal_path=/usr/local/Ascend/driver/lib64/driver/libascend_hal.so
++++ '[' '!' -z /usr/local/Ascend/driver/lib64/driver/libascend_hal.so ']'
++++ is_install_driver=y
++++ '[' -f /etc/ascend_install.info ']'
++++ case ":$PATH:" in
++++ command -v ldconfig
++++ ldconfig -p
++++ grep -q -- libascend_hal.so
++++ command -v arch
+++++ arch
++++ architecture=aarch64
++++ prepend_env PATH /usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump
++++ local name=PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump
+++++ eval echo '${PATH:-}'
++++++ echo /usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ local env_value=/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ '[' /usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin = '' ']'
++++ read -r PATH
++++ export PATH
++++ prepend_env LD_LIBRARY_PATH /usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ local name=LD_LIBRARY_PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
+++++ eval echo '${LD_LIBRARY_PATH:-}'
++++++ echo /usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ local env_value=/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ '[' /usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver = '' ']'
++++ read -r LD_LIBRARY_PATH
++++ export LD_LIBRARY_PATH
++++ export PYTHONPATH=/usr/local/Ascend/cann-9.3.0.P257/python/site-packages:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe:
++++ PYTHONPATH=/usr/local/Ascend/cann-9.3.0.P257/python/site-packages:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe:
++++ '[' y = n ']'
++++ export ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.3.0.P257/opp
++++ ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.3.0.P257/opp
++++ export ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.3.0.P257
++++ ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.3.0.P257
++++ export TOOLCHAIN_HOME=/usr/local/Ascend/cann-9.3.0.P257/toolkit
++++ TOOLCHAIN_HOME=/usr/local/Ascend/cann-9.3.0.P257/toolkit
++++ export ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.3.0.P257
++++ ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.3.0.P257
++++ export ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.3.0.P257
++++ ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.3.0.P257
++++ prepend_env CMAKE_PREFIX_PATH /usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
++++ local name=CMAKE_PREFIX_PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
+++++ eval echo '${CMAKE_PREFIX_PATH:-}'
++++++ echo /usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
++++ local env_value=/usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
++++ '[' /usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake = '' ']'
++++ read -r CMAKE_PREFIX_PATH
++++ export CMAKE_PREFIX_PATH
++++ prepend_env CMAKE_PREFIX_PATH /usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake
++++ local name=CMAKE_PREFIX_PATH
++++ local value=/usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake
+++++ eval echo '${CMAKE_PREFIX_PATH:-}'
++++++ echo /usr/local/Ascend/cann-9.3.0.P257/lib64/cmake:/usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
++++ local env_value=/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake:/usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake
++++ '[' /usr/local/Ascend/cann-9.3.0.P257/lib64/cmake:/usr/local/Ascend/cann-9.3.0.P257/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.3.0.P257/lib64/cmake = '' ']'
++++ read -r CMAKE_PREFIX_PATH
++++ export CMAKE_PREFIX_PATH
++++ '[' n = n ']'
++++ set +e
++++ unset __setenv_errexit_was_set
+++ '[' -f /usr/local/Ascend/nnal/atb/set_env.sh ']'
+++ . /usr/local/Ascend/nnal/atb/set_env.sh --cxx_abi=1
++++ set_env_path=/usr/local/Ascend/nnal/atb/set_env.sh
++++ [[ -n '' ]]
++++ [[ -f /usr/local/Ascend/nnal/atb/set_env.sh ]]
++++ [[ /usr/local/Ascend/nnal/atb/set_env.sh =~ (^|/)set_env\.sh$ ]]
++++++ dirname /usr/local/Ascend/nnal/atb/set_env.sh
+++++ cd /usr/local/Ascend/nnal/atb
+++++ pwd
++++ atb_path=/usr/local/Ascend/nnal/atb
++++ get_cxx_abi_option --cxx_abi=1
++++ cxx_abi=
++++ [[ -z --cxx_abi=1 ]]
++++ case "$1" in
++++ cxx_abi=1
++++ shift
++++ [[ -z '' ]]
++++ [[ 1 == '' ]]
++++ export ATB_HOME_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1
++++ ATB_HOME_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1
++++ export LD_LIBRARY_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ LD_LIBRARY_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver
++++ export PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump:/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/cann-9.3.0.P257/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/profiler/bin:/usr/local/Ascend/cann-9.3.0.P257/tools/ascend_system_advisor/asys:/usr/local/Ascend/cann-9.3.0.P257/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.3.0.P257/tools/msobjdump:/usr/local/python3.12.13/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++++ export ATB_STREAM_SYNC_EVERY_KERNEL_ENABLE=0
++++ ATB_STREAM_SYNC_EVERY_KERNEL_ENABLE=0
++++ export ATB_STREAM_SYNC_EVERY_RUNNER_ENABLE=0
++++ ATB_STREAM_SYNC_EVERY_RUNNER_ENABLE=0
++++ export ATB_STREAM_SYNC_EVERY_OPERATION_ENABLE=0
++++ ATB_STREAM_SYNC_EVERY_OPERATION_ENABLE=0
++++ export ATB_OPSRUNNER_KERNEL_CACHE_LOCAL_COUNT=1
++++ ATB_OPSRUNNER_KERNEL_CACHE_LOCAL_COUNT=1
++++ export ATB_OPSRUNNER_KERNEL_CACHE_GLOABL_COUNT=5
++++ ATB_OPSRUNNER_KERNEL_CACHE_GLOABL_COUNT=5
++++ export ATB_WORKSPACE_MEM_ALLOC_ALG_TYPE=1
++++ ATB_WORKSPACE_MEM_ALLOC_ALG_TYPE=1
++++ export ATB_COMPARE_TILING_EVERY_KERNEL=0
++++ ATB_COMPARE_TILING_EVERY_KERNEL=0
++++ export ATB_SHARE_MEMORY_NAME_SUFFIX=
++++ ATB_SHARE_MEMORY_NAME_SUFFIX=
++++ export ATB_MATMUL_SHUFFLE_K_ENABLE=1
++++ ATB_MATMUL_SHUFFLE_K_ENABLE=1
++++ export LCCL_DETERMINISTIC=0
++++ LCCL_DETERMINISTIC=0
++++ export LCCL_PARALLEL=0
++++ LCCL_PARALLEL=0
+++ export VLLM_WORKER_MULTIPROC_METHOD=spawn
+++ VLLM_WORKER_MULTIPROC_METHOD=spawn
+++ export LD_LIBRARY_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/lib
+++ LD_LIBRARY_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/cann-9.3.0.P257/lib64:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.3.0.P257/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.3.0.P257/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/lib
+++ export OPENBLAS_NUM_THREADS=1
+++ OPENBLAS_NUM_THREADS=1
+++ export OMP_NUM_THREADS=1
+++ OMP_NUM_THREADS=1
+++ export TASK_QUEUE_ENABLE=1
+++ TASK_QUEUE_ENABLE=1
+++ export ASCEND_RT_VISIBLE_DEVICES=0
+++ ASCEND_RT_VISIBLE_DEVICES=0
+++ export VLLM_USE_MODELSCOPE=True
+++ VLLM_USE_MODELSCOPE=True
+++ export VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=3000
+++ VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=3000
++ cd /vllm-workspace/vllm-ascend
++ sha256sum vllm_ascend/ops/linear.py
++ git status --short
++ head -5
++ git apply --check /root/ut_v1/0002-narrow.patch
++ git apply /root/ut_v1/0002-narrow.patch
++ echo APPLY_RC=0
++ sha256sum vllm_ascend/ops/linear.py
++ python -m pytest -q --noconftest -p no:cacheprovider /root/ut_v1/test_linear_shape_invariance_narrow.py
++ echo PYTEST_RC=0
++ git checkout -- vllm_ascend/ops/linear.py
++ sha256sum vllm_ascend/ops/linear.py

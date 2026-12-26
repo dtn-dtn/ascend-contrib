@@ -1,5 +1,12 @@
 # 线 B：算子层正面 fix PR 文案（草稿）
 
+> **2026-12-26 更新：本文件（全量 chunk32，M>8 全拆 32 行块）已实测判负，不要作为默认 PR 提交。**
+> 52/52 算子形状不变属实，但端到端 ABBA 吞吐 **−62.0% ~ −71.8%**、相对历史 eager 基线
+> 4/20 条 prompt 变值（`c5369cd9`），代价不可接受；仅作为根因 issue 的对照证据保留。
+> 可提交的窄化版本（只覆盖 `K>=4096 and 8<M<=64`、gate 保持 `daf0f1e2`、同实例 4v4 性能在
+> 噪声带内、23 NPU UT passed）见 `PR_description_line_b_narrow_fix.md` 与
+> `0002-narrow-ascend-shape-invariant-gemm.patch`。
+>
 > 首发证据：`https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8`
 > 补丁：`0001-ascend-shape-invariant-unquantized-gemm.patch`
 > 单测：`test_linear_shape_invariance.py`
@@ -50,12 +57,17 @@ max_num_seqs=32, MTP-3, temperature=0):
    trades unchanged historical outputs for eager/graph consistency. Users who
    must keep the exact historical outputs can use `FULL_DECODE_ONLY` (see the
    separate config-layer fix).
-2. **Prefill GEMM cost**: isolated K=4096/N=2048/bf16 GEMM goes from 0.159ms to
-   0.476ms at M=60 (3.0x) and 0.160ms to 0.747ms at M=128 (4.7x); M<=8 is
-   unchanged at 0.057ms. End-to-end ABBA performance has not been measured yet,
-   so this PR makes no throughput claim. If maintainers prefer, this fix can be
-   gated behind an explicit opt-in while the config-layer default remains in
-   place.
+2. **End-to-end throughput collapse (measured 2026-12-25)**: a 16-round ABBA
+   matrix (2 concurrency x 2 input lengths x 2 repeats, patched vs orig, same
+   instance/fingerprint, `FULL_AND_PIECEWISE`) measured patched throughput
+   224.87 -> 66.84 tok/s (c32_l1024, -70.3%), 125.37 -> 35.32 (c32_l2048,
+   -71.8%), 169.29 -> 64.26 (c8_l1024, -62.0%), 105.95 -> 35.24 (c8_l2048,
+   -66.7%); TPOT P50 degrades 3-4x in the same cells. The isolated K=4096 /
+   N=2048 / bf16 GEMM cost shows the direction: 0.159ms -> 0.476ms at M=60
+   (3.0x) and 0.160ms -> 0.747ms at M=128 (4.7x); M<=8 is unchanged at
+   0.057ms. This full-M chunking is therefore NOT proposed as a default PR; it
+   is kept only for root-cause closure. A narrower variant limited to
+   K>=4096 and 8<M<=64 is in `PR_description_line_b_narrow_fix.md`.
 
 ### Relation to other issues / PRs
 
@@ -97,7 +109,8 @@ No CLI flag or config schema change.
 - [x] NPU unit tests covering M=60->64 and boundary shapes
 - [x] End-to-end correctness gate (patched eager == patched piecewise)
 - [x] Trade-offs disclosed (numerical baseline shift, prefill GEMM cost)
-- [ ] Full matched-stack CI conftest and end-to-end ABBA performance on NPU CI (no throughput claim until measured)
+- [x] End-to-end ABBA measured: throughput -62.0% ~ -71.8% on 4/4 cells -> not suitable as a default PR (keep as root-cause reference)
+- [ ] Full matched-stack CI conftest (moot unless a narrower variant is merged)
 
 ## 提交前检查
 

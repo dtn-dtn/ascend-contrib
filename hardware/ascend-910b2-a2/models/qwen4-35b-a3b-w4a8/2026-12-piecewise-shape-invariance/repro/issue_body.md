@@ -1,5 +1,10 @@
 # 线 B：算子根因 issue 正文（草稿）
 
+> 2026-12-26 更新：根因补入算子侧实测（msprof kernel 二进制切换 + K 阈值 + fp32 对照，
+> `../evidence/cann_mechanism/`）；可提 PR 的正面修复改为窄化版本 V1（仅 `K>=4096 and
+> 8<M<=64`，23 NPU UT passed、gate 保持 `daf0f1e2`）；全量 chunk32 已实测吞吐
+> −62%~−72% 判负，仅留作对照。
+>
 > 目标仓库：`vllm-project/vllm-ascend`（与 #27839 同仓）。
 > 首发证据已公开：`https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8/contributions/2026-12-qwen4-ascend910b2-piecewise-shape-invariance`（commit `acb202ef9b30ff55d62c6d775fb123a9792cecb8`，UTC 2026-12-25T02:40:10Z，DCO 签署）。
 > 发送前按 `UPSTREAM_POSTING_CHECKLIST.md` 把附件上传即可。
@@ -84,9 +89,9 @@ isolated at kernel level.
 
 A 52-case sweep on the same 910B2 device (`cases.jsonl` / `REPORT.md` attached)
 shows this is **not sporadic 1-ulp noise but a structured M-dependent numerical
-behaviour of the Ascend BF16 GEMM path**; the internal CANN kernel/tiling
-mechanism remains to be confirmed by the CANN side. `unquantized_gemm` is only
-the entry point where we first observed it:
+behaviour of the Ascend BF16 GEMM path**; we subsequently localised the
+mechanism with msprof (see "Root-cause localisation" below). `unquantized_gemm`
+is only the entry point where we first observed it:
 
 | Axis | Measured boundary |
 |---|---|
@@ -105,6 +110,36 @@ confirmation), not the Python wrapper in `vllm_ascend/ops/linear.py` — all thr
 entry points give identical statistics. Switching GEMM entry points or splitting
 only one side of the comparison does not eliminate the divergence.
 
+### Root-cause localisation (operator-level, measured on 910B2)
+
+`msprof --task-time=l0 --aicore-shape=on` on the isolated M=60 vs M=64 GEMM
+shows `aclnnMatmul_MatMulCommon_MatMulV2` selects different AICore kernel
+binaries at different M: M=60/61/62/63/65 -> `..._98513`, M=64/96/128/192/256
+-> `..._99025`, M=16/32 -> `..._99011` (`Block Num=22` constant across M).
+Cross-checking the 52 numeric cases against this kernel-binary map gives
+sensitivity 27/28 = 96.4% and accuracy 75%: the 12 false positives are all
+short K or M<=8, and one false negative (`127->131`) shares the binary but
+still differs, so runtime tiling parameters inside the same kernel can also
+vary with M.
+
+K-length is a second necessary condition (dense K scan): K<=3072 all zero;
+K=3584 first non-zero (39 elements); K=4096 -> 28; 6144 -> 18; 8192 -> 19.
+Prefix accumulation: K<=256 zero, K=512 first 4 elements, growing to 29 at
+K=3072. All-zero K blocks take a pruned path (all 64 single-64-K-segment
+pulses are zero); with a 0.01 background each segment contributes 5-11
+elements, so the difference accumulates along the K reduction chain rather
+than in one special segment. The same shape differs for fp16 (205 elements,
+60 rows, max 0.125) and fp32 (103279 elements, 60 rows, max 3.66e-4). All
+repeats are individually deterministic and the CPU fp32 reference has zero
+diff.
+
+Boundary of this claim: CANN internal tiling field values (`baseK`, `stepKa`,
+`splitK` merge tree) were not parsed from plog and the six kernel binary
+suffixes were not disassembled; this localises the mechanism to "M-bucket
+kernel-binary switch + long-K reduction order" without claiming the exact
+tiling fields. Raw localisation data: `evidence/cann_mechanism/` in the
+archive below.
+
 ### Related issues / PRs
 
 - #27839: default `FULL_AND_PIECEWISE` NaN / MTP-QSA crashes; config-layer
@@ -118,37 +153,60 @@ only one side of the comparison does not eliminate the divergence.
   A2 BF16 TP2 QSA with LoRA/MTP; it explicitly defers the underlying kernel
   issue, which the scan above addresses.
 
-### Verified positive fix (framework side)
+### Positive fix (framework side): narrow window proposed, full M rejected
 
-Changing entry points or splitting only one side of the comparison does not
-help, but **splitting BOTH M sides into fixed 32-row chunks with the tail
-zero-padded to 32** does: every sub-GEMM executes exact shape `(32, K, N)`, so
-CANN selects a single reduction order for all prefill shapes.
+Splitting both M sides into fixed 32-row chunks with the tail zero-padded to 32
+makes every sub-GEMM execute exact shape `(32, K, N)`. Two scopes were tested:
 
-- Operator scan (52 cases): **0/52 non-invariant, 52/52 bit-identical to direct
-  eager GEMM** (vs 28/52 non-invariant before).
-- End-to-end 20-prompt gate on Ascend 910B2 with the patch applied: patched
-  `FULL_AND_PIECEWISE` and patched `enforce-eager` produce the identical
-  `aggregate_sha256=c5369cd9b273991da7a78ea6997c769c6a30b848911adef39201d745a53e9b22`
-  (20/20 bit-identical; the g12 divergence disappears).
-- Disclosed trade-offs: 4/20 prompts shift relative to the historical unpatched
-  eager baseline (`daf0f1e2...`, same CPU fp32 reference error), and isolated
-  prefill GEMM cost rises ~3.0x at M=60 / ~4.7x at M=128 (M<=8 decode bypasses
-  unchanged). End-to-end ABBA performance is not yet measured.
-- Patch, unit tests (18/18 NPU passed) and full evidence are in the public
-  archive below: `patches/0001-ascend-shape-invariant-unquantized-gemm.patch`,
-  `patches/test_linear_shape_invariance.py`, `evidence/fix_proto/REPORT.md`,
-  `evidence/fix_proto/chunk32_summary.json`, `evidence/fix_proto/gate_comparison.json`.
+**Full version (all M > 8) — NOT proposed as a default fix.** Operator scan:
+0/52 non-invariant, 52/52 bit-identical to direct eager GEMM; 18/18 NPU unit
+tests passed; end-to-end patched eager == patched `FULL_AND_PIECEWISE`
+(`c5369cd9...`, 20/20, g12 divergence disappears). But the 2026-12-25 ABBA
+matrix (2 concurrency x 2 lengths x 2 repeats, 16 rounds, same instance /
+fingerprint, `FULL_AND_PIECEWISE`) measured patched throughput 224.87 -> 66.84
+(c32_l1024, -70.3%), 125.37 -> 35.32 (c32_l2048, -71.8%), 169.29 -> 64.26
+(c8_l1024, -62.0%), 105.95 -> 35.24 tok/s (c8_l2048, -66.7%), TPOT P50 3-4x
+worse, and 4/20 prompts shifted from the historical eager baseline
+(`daf0f1e2` -> `c5369cd9`; both branches have the same error against the CPU
+fp32 reference, max 0.60611 / mean 0.07178). Full-M chunking is kept for
+root-cause closure only: `patches/0001-ascend-shape-invariant-unquantized-gemm.patch`,
+`patches/test_linear_shape_invariance.py`, `evidence/fix_proto/REPORT.md`.
+
+**Narrow version V1 (proposed)** — chunk only when `K >= 4096 and 8 < M <= 64`
+(`patches/0002-narrow-ascend-shape-invariant-gemm.patch`); decode (`M <= 8`),
+short K and `M > 64` keep the original single-`F.linear` path unchanged.
+- 23/23 NPU unit tests passed on Ascend 910B2 (`patches/test_linear_shape_invariance_narrow.py`,
+  `pytest -q --noconftest -p no:cacheprovider`; run log in `evidence/v1_narrow/`).
+- End-to-end 20-prompt gate: patched `FULL_AND_PIECEWISE` == patched eager ==
+  historical eager `daf0f1e2864b2a689d480b63de1a9c95e3d9cd96484cdeb0c460fba00dc1f9ad`
+  (20/20, zero baseline shift), reproduced across independent cold starts;
+  unpatched piecewise stays `c605497c...` (19/20, only g12 differs).
+- Same-instance 4x4 ABBA (4 cells x 2 concurrency(32/8) x 2 length(1024/2048),
+  4 rounds orig vs 4 rounds V1, `FULL_AND_PIECEWISE`): throughput delta
+  -0.61%..+1.11%, TPOT P50 delta -0.97%..+2.12%, all within pre-registered
+  tolerance T (2.51% / 2.34%); measured A/A envelope 1.55% / 1.66%. No
+  throughput claim and no proven regression; the C8/L2048 TPOT +2.12% is
+  registered as an unconfirmed slight negative. An earlier cross-instance
+  merge showed a -2%..-3% throughput offset, not reproduced in the same-instance
+  ABBA and attributed to environment differences.
+- Coverage boundary: shapes `M > 64` from the same scan remain non-invariant
+  (`64->68`, `96->100`, `100->128`, `127->128`, `192->196`, `256->260`) and are
+  deliberately out of scope for this narrow workaround.
+- Evidence: `patches/PR_description_line_b_narrow_fix.md`,
+  `evidence/v1_narrow/`.
 
 ### Suggested direction
 
-Short term, the fixed-32-row chunking in `vllm_ascend/ops/linear.py` restores
-eager/piecewise consistency without disabling graphs; the separate config-layer
-fix (`FULL_DECODE_ONLY` default) remains the zero-cost option that preserves the
-historical numerical baseline. Longer term, a CANN BLAS-side fix making BF16
-GEMM reduction order independent of M would avoid both the prefill chunking
-overhead and the numerical baseline shift. MoE grouped GEMM was not isolated at
-kernel level and should be checked by the maintainer/CANN side.
+Short term, the narrow 32-row chunking (`K>=4096 and 8<M<=64`) in
+`vllm_ascend/ops/linear.py` restores eager/piecewise consistency for the
+observed piecewise capture-bucket divergence without baseline shift or
+measurable throughput cost; the separate config-layer fix (`FULL_DECODE_ONLY`
+default) remains the option that avoids padded piecewise prefill entirely and
+preserves the historical numerical baseline. Longer term, a CANN
+(MatMulV2/auto-tiling) fix making GEMM reduction order independent of M would
+cover all shapes (including M>64) and avoid any framework-side chunking. MoE
+grouped GEMM was not isolated at kernel level and should be checked by the
+maintainer/CANN side.
 
 Full probe evidence, run metadata, response JSONs, kernel scan and positive-fix
 records are archived at the first-release snapshot (DCO signed):
@@ -164,12 +222,15 @@ prefer.
 ## 状态与发送前检查
 
 - [x] 云端 910B 已跑 `repro_unquantized_gemm_m60_m64.py`（`torch.ops.vllm.unquantized_gemm`），NPU/CPU 结果 JSON 已落在本目录（`result_npu.json` / `result_cpu.json`）。
-- [x] 公开前已收紧因果表述：不宣称 CANN 内部 tiling 已确认、不宣称 MoE grouped GEMM 已内核级隔离、不把有限 BF16 漂移等同于 #27839 的 NaN/地址错误唯一根因。
+- [x] 公开前已收紧因果表述：不宣称 CANN 内部 tiling 字段已从 plog 解析、不宣称 MoE grouped GEMM 已内核级隔离、不把有限 BF16 漂移等同于 #27839 的 NaN/地址错误唯一根因。
+- [x] 2026-12-26 补充：算子侧机制本地化（`evidence/cann_mechanism/`）与窄化 V1 正面修复（23 UT passed、gate `daf0f1e2`、4v4 同实例性能带内，`evidence/v1_narrow/`）；全量 chunk32 已实测吞吐 −62%~−72% 判负并保留对照。
 - [ ] 上传以下附件（路径相对首发快照贡献目录）：
   - `repro/repro_unquantized_gemm_m60_m64.py`、`repro/result_npu.json`、`repro/result_cpu.json`
   - `evidence/evidence_pass8.txt`
   - `evidence/kernel_scan/REPORT.md`、`evidence/kernel_scan/cases.jsonl`、`evidence/kernel_scan/summary.json`
   - `evidence/fix_proto/REPORT.md`、`evidence/fix_proto/chunk32_summary.json`、`evidence/fix_proto/gate_comparison.json`
+  - `evidence/cann_mechanism/README.md` 及同目录 json/jsonl/txt
+  - `evidence/v1_narrow/v1_ut_result_20261226.txt`、`evidence/v1_narrow/abba_summary.json`、`evidence/v1_narrow/abba_analysis.txt`
 - [ ] 正文里的哈希/版本与 `../evidence/run_meta/*.meta` 一致。
 - [ ] 用本人 GitHub 账号发 issue，保留 URL 与时间戳；把 issue 号回填到 `UPSTREAM_POSTING_CHECKLIST.md` 与 `meta.yaml` 的 `upstream.issues`。
 - [ ] 首发证据见 https://github.com/dtn-dtn/ascend-contrib/tree/acb202ef9b30ff55d62c6d775fb123a9792cecb8。

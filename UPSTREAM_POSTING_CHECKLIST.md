@@ -26,22 +26,36 @@
     `.../evidence/kernel_scan/summary.json`
   - `.../evidence/fix_proto/REPORT.md`, `.../evidence/fix_proto/chunk32_summary.json`,
     `.../evidence/fix_proto/gate_comparison.json`（已验证正面 fix 摘要）
+  - `.../evidence/cann_mechanism/`（机制本地化：终稿 + kernel map / 交叉核对 / K 脉冲，[测]）
+  - `.../evidence/v1_narrow/`（V1 窄化修复：23 UT 日志、4v4 ABBA 摘要）
 - 公开前口径：不宣称 CANN 内部 tiling 已确认、不宣称 MoE grouped GEMM 已内核级
   隔离、不把有限 BF16 漂移等同于 #27839 的 NaN/地址错误唯一根因。
 - 发布后把 issue 号回填到本文件和 `meta.yaml` 的 `upstream.issues`
 
-## Step 2b — 线 B 算子层正面 fix PR（框架侧消除 eager/piecewise 不一致）
+## Step 2b — 线 B-V1 算子层窄化 fix PR（推荐；框架侧、保留图模式）
 
-- 补丁：`.../patches/0001-ascend-shape-invariant-unquantized-gemm.patch`
-- 单测：`.../patches/test_linear_shape_invariance.py`（18/18 NPU 通过）
-- 文案：`.../patches/PR_description_line_b_fix.md`
-- 状态 [测]：最新 `main`（`54597531`）`git apply --check` 干净；52/52 算子形状不变
-  且与 eager 逐位一致；端到端 patched eager == patched `FULL_AND_PIECEWISE`
-  （`c5369cd9...`，20/20 零分叉）。已如实披露 4 prompt 数值基线变化与
-  prefill GEMM 3.0x~4.7x 开销，未宣称吞吐收益。
-- 发布前检查：确认 Step 2 的 issue 号已写入 PR 正文；端到端 ABBA 若已出结果，
-  按噪声带判定回填到文案 "Known trade-offs" 第 2 条，未测则保持不宣称收益。
+- 补丁：`.../patches/0002-narrow-ascend-shape-invariant-gemm.patch`（仅 `K>=4096 and 8<M<=64`）
+- 单测：`.../patches/test_linear_shape_invariance_narrow.py`（**23/23 NPU 通过**，910B2）
+- 文案：`.../patches/PR_description_line_b_narrow_fix.md`
+- 状态 [测]：`git apply --check` 干净（`f76408ca` / `54597531`）；gate 保持历史正确基线
+  `daf0f1e2`（20/20，零基线偏移，跨独立冷启动复现）；同实例 4v4 ABBA 吞吐
+  −0.61%..+1.11%、TPOT −0.97%..+2.12%（带内，T 2.51%/2.34%；实测 A/A 包络
+  1.55%/1.66%），不宣称吞吐收益、无已证实恶化。
+- 覆盖边界（PR 正文最显眼处必须保留）：只修 `K>=4096 and 8<M<=64`；`M>64`（64->68、
+  96->100、100->128、127->128、192->196、256->260）仍非不变，不在本 PR 范围内。
+- 发布前检查：确认 Step 2 的 issue 号已写入 PR 正文；关注维护者对硬编码窗口的接受度
+  （必要时改为 env/config 开关）。
 - 建议与线 A 分两个 PR 提交，本 PR 关联 Step 2 的 issue 与 #27839。
+
+### 附：线 B 全量 chunk32（**已判负，不要作为默认 PR 提交**）
+
+- 补丁 `0001-ascend-shape-invariant-unquantized-gemm.patch` / 单测
+  `test_linear_shape_invariance.py`（18/18）仅保留作根因 issue 对照证据。
+- 判负依据 [测]：2026-12-25 ABBA 矩阵 16 轮，patched 吞吐 224.87->66.84
+  (c32_l1024, −70.3%)、125.37->35.32 (c32_l2048, −71.8%)、169.29->64.26
+  (c8_l1024, −62.0%)、105.95->35.24 (c8_l2048, −66.7%)；TPOT P50 恶化 3–4×；
+  且 4/20 prompt 相对历史 eager 基线变值（`c5369cd9`）。`PR_description_line_b_fix.md`
+  已改为判负声明，勿再引用其中过时表述。
 
 ## Step 3 — 线 A 配置层 PR（止血，保持历史输出）
 
@@ -53,6 +67,10 @@
   在最新上游 `main`（`54597531`）完整克隆上 `git apply --check` 干净、
   7/7 通过（云端 910B2 用 `--noconftest` 绕过旧 vllm 版本的 conftest，
   匹配版本 CI 应跑完整 conftest）
+- 12-24 全矩阵 [测]：`FULL_DECODE_ONLY` 8/8 轮 gate 20/20（`daf0f1e2`）、
+  `FULL_AND_PIECEWISE` 8/8 轮 19/20（`c605497c`，恒 g12）；性能 3/4 格吞吐
+  +3.89%/+4.27%/+4.10%、TPOT P50 −5.55%/−4.93%/−5.03%，c8_l2048 带内
+  （+0.75%/+0.22%）；c32_l1024 TTFT P50 +9.98% 单轮离群已如实登记
 - `git commit -s`（署名 `dtn-dtn <1750063487@qq.com>`）
 - 开 PR 前按 #28388 状态做决策（与 `.../patches/PR_description_and_claim_comment.md`
   第 4 节一致）：
