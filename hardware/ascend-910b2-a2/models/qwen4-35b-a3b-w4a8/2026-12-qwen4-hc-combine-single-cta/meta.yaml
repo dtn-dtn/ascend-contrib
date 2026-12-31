@@ -1,0 +1,26 @@
+id: 2026-12-qwen4-hc-combine-single-cta
+title: Avoid redundant CTA tiling in Qwen4Exp _hc_combine_final_kernel
+kind: perf
+status: under-review
+created: 2026-12-31
+axes:
+  framework: [vllm-ascend]
+  model: [qwen4-35b-a3b-w4a8]
+  hardware: [ascend-910b2-a2]
+  topic: [qwen4-exp, triton, kernel-tiling, hc-combine]
+upstream:
+  repo: vllm-project/vllm-ascend
+  issues: ["#29586"]
+  prs: ["#29587"]
+  related: ["#27951"]
+environment_refs: [ascend-910b2-a2]
+evidence_level: [测, 论]
+fingerprint:
+  model_config_sha256: 66577c3411117b1206319297650753079c64467fe06328f07b8f9051635aefec
+  framework_commit: f76408ca5744871adfe43a15a31a458d973b45fd
+  pr_head_commit: 739ac1ef3dc6
+  verified_main_commit: 616e6124c3dc560601cbfcd80bd0e7fc40d1af09
+external_archive: >
+  Upstream issue https://github.com/vllm-project/vllm-ascend/issues/29586 and PR
+  https://github.com/vllm-project/vllm-ascend/pull/29587; fork branch
+  dtn-dtn/vllm-ascend:perf/qwen4-hc-combine-single-cta.

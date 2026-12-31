@@ -1,0 +1,42 @@
+diff --git a/vllm_ascend/ops/triton/qwen4_exp/hc.py b/vllm_ascend/ops/triton/qwen4_exp/hc.py
+index 6871be62e..20e5dc8fb 100644
+--- a/vllm_ascend/ops/triton/qwen4_exp/hc.py
++++ b/vllm_ascend/ops/triton/qwen4_exp/hc.py
+@@ -16,8 +16,6 @@ from vllm.utils.torch_utils import direct_register_custom_op
+ 
+ from vllm_ascend.device.hardware_profile import HardwareCapability, get_current_hardware_profile
+ 
+-_HC_COMBINE_FINAL_BLOCK_SIZE = 1024
+-
+ 
+ @triton.jit
+ def _grouped_gemma_rmsnorm_kernel(
+@@ -452,8 +450,7 @@ def _hc_combine_final_kernel(
+ ) -> None:
+     row = tl.program_id(0)
+     stream = tl.program_id(1)
+-    tile = tl.program_id(2)
+-    inner_offsets = tile * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
++    inner_offsets = tl.arange(0, BLOCK_SIZE)
+     mask = inner_offsets < GROUP_DIM
+     offsets = stream * GROUP_DIM + inner_offsets
+     residual = tl.load(
+@@ -488,7 +485,8 @@ def _hc_combine_final(
+     rows, group_dim = _validate_combine_final_inputs(residual, block_output, injection, hc_count)
+     output = residual.new_empty(residual.shape)
+     if rows:
+-        _hc_combine_final_kernel[(rows, hc_count, triton.cdiv(group_dim, _HC_COMBINE_FINAL_BLOCK_SIZE))](
++        block_size = triton.next_power_of_2(group_dim)
++        _hc_combine_final_kernel[(rows, hc_count, 1)](
+             residual,
+             block_output,
+             residual if injection is None else injection,
+@@ -500,7 +498,7 @@ def _hc_combine_final(
+             GROUP_DIM=group_dim,
+             HC_COUNT=hc_count,
+             HAS_INJECTION=injection is not None,
+-            BLOCK_SIZE=_HC_COMBINE_FINAL_BLOCK_SIZE,
++            BLOCK_SIZE=block_size,
+         )
+     return output
+ 

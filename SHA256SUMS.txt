@@ -3,7 +3,7 @@ d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c  .gitattributes
 e0dde7da66ca7a3b50e5971bccb712dd6ea3d3c5e9b7925b8c03a682a6922f41  CONTRIBUTING.md
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
 971a849d4ff7734485d352dd4c2b95dd30fb30e001714b6d5ea30dba02251f61  NOTICE
-4eac2978364897f9597c253acfa3bdebe1b64416e6e5b1c6fbe2970f544fbf0a  README.md
+5b7da234099c421175b02b81d4feadb6bd141f79a996601175d156ada7686417  README.md
 afa13981edbdcf5410f9180a9b71ade6258a16fd80c803cfb2f7b7b77a2d6435  UPSTREAM_POSTING_CHECKLIST.md
 e9243b32d126111b003d784701c3f6062515182175e6c562a4642b7236c04667  _templates/contribution/README.md
 240ec273a8378ba45f3f18b523b75784babdea7874dea5b816fb17b9bca80f6b  _templates/contribution/meta.yaml
@@ -68,6 +68,14 @@ bf336b90dd5e5230c0df27f6240b0c59393d3a1671a1178cdd3dae127bc00602  hardware/ascen
 d5271c964d5a0dd77e8adf03573ecc469265743eed15bd0df26f8083367e803e  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/repro_unquantized_gemm_m60_m64.py
 2294e7f4ac83969d0a232c7cc5dbcbe6a34324f760822df73a1e44fd9dbf4f86  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/result_cpu.json
 ee3289f85fbb27c1789fd82b9b23725c2203ba648cedcfdede523fd27199465f  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance/repro/result_npu.json
-ed5bf73db0519cdf09907e6448bd6e3c611c0677fd24d755e3b957f1f762d8fd  registry.yaml
+f7363182d2a095871a23fc439490a8419e57e654faa03c43e37804f5d6583b55  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta/README.md
+87fb95fb73105fc02f8c51e4c63e2ea2dbc03ba93788d6ed9887693f22832aae  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta/evidence/summary.md
+e6dc48ae88b47cad14f19815d2c30aa046e14a5da5f172a93e0bade7e8b772da  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta/meta.yaml
+0fd0bb894a91c4de4fc850420683195e4700aef39a871c3d8c12b32bebb90d06  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta/patches/PR2_claim_comment.md
+3102b52a67d848f0d19ce64ee1a82cdbe58077f7f5717c6ee7c93d35f91e3af6  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta/patches/PR2_hc_combine.diff
+dd5d3e3701677e06bc6b3c54f35b2e6c0dc0d440eaf04ae8377980646f16054f  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta/patches/PR2_issue_body.md
+993e14f1cf151dd49f84ece924e243a77621e8dd553c54336d07d31575c7e402  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta/patches/PR2_pr_body.md
+c561a703e5d1d39cdc86a18a5436b6e82a7cf35ab31cba3b4263e80f23b53774  hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta/patches/PR2_upstream_main.diff
+fea946f427c213e284fdc3224df3a3bed607ab9cf2e7c7302e3dcc713b1ec28b  registry.yaml
 ea5e63adcb30efa8906628136d5a01259a665d7559f9507742848a8715872fd2  tools/build_matrix.py
 dd24166b439ea0b3aa006477519b209d31cf0a57248d13e3f83daaec88f2084a  tools/validate.py
