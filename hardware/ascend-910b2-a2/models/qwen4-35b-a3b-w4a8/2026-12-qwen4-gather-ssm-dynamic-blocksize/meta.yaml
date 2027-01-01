@@ -1,0 +1,25 @@
+id: 2026-12-qwen4-gather-ssm-dynamic-blocksize
+title: Adaptive BLOCK_SIZE for gather_ssm_states on Qwen4Exp GDN state
+kind: perf
+status: under-review
+created: 2027-01-01
+axes:
+  framework: [vllm-ascend]
+  model: [qwen4-35b-a3b-w4a8]
+  hardware: [ascend-910b2-a2]
+  topic: [qwen4-exp, triton, kernel-tiling, mamba, gdn]
+upstream:
+  repo: vllm-project/vllm-ascend
+  issues: ["#29705"]
+  prs: ["#29706"]
+environment_refs: [ascend-910b2-a2]
+evidence_level: [测, 论]
+fingerprint:
+  model_config_sha256: 66577c3411117b1206319297650753079c64467fe06328f07b8f9051635aefec
+  verified_base_commit: 2c928ac5744871adfe43a15a31a458d973b45fd
+  pr_head_commit_v1: f504fa54f65d89a841ba464ea4268c49cbc8cc2c
+  pr_head_commit_v2: e0e78274
+external_archive: >
+  Upstream issue https://github.com/vllm-project/vllm-ascend/issues/29705 and PR
+  https://github.com/vllm-project/vllm-ascend/pull/29706; fork branch
+  dtn-dtn/vllm-ascend:perf/qwen4-gather-ssm-dynamic-blocksize.
