@@ -28,6 +28,7 @@ upstream open-source repositories.
 |---|---|---|---|---|---|---|---|
 | vllm-ascend | qwen4-35b-a3b-w4a8 | ascend-910b2-a2 | cudagraph, shape-invariance, gemm | fix | under-review | Ascend unquantized_gemm shape non-invariance under FULL_AND_PIECEWISE prefill padding | `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-piecewise-shape-invariance` |
 | vllm-ascend | qwen4-35b-a3b-w4a8 | ascend-910b2-a2 | qwen4-exp, triton, kernel-tiling, hc-combine | perf | under-review | Avoid redundant CTA tiling in Qwen4Exp _hc_combine_final_kernel | `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-hc-combine-single-cta` |
+| vllm-ascend | qwen4-35b-a3b-w4a8 | ascend-910b2-a2 | qwen4-exp, triton, kernel-tiling, mamba, gdn | perf | under-review | Adaptive BLOCK_SIZE for gather_ssm_states on Qwen4Exp GDN state | `hardware/ascend-910b2-a2/models/qwen4-35b-a3b-w4a8/2026-12-qwen4-gather-ssm-dynamic-blocksize` |
 <!-- MATRIX:END -->
 
 ## 目录结构
